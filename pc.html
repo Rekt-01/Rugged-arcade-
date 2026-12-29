@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Windows XP Professional</title>
+    <title>Retro PC · Rugged Arcade</title>
+    <script src="records.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body, html {
@@ -500,6 +501,14 @@
             z-index: 99999;
             display: none;
         }
+        @media(max-width:780px){
+            .window:not(.maximized){left:2vw!important;top:3vh!important;max-width:94vw;max-height:86dvh}
+            .cmd-input-line input{min-width:0;font-size:16px}
+            .cmd-input-line span{display:none}
+            .title-bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64vw}
+            .start-menu,#start-menu{max-width:100vw}
+            .win-btn{min-width:27px;height:26px}
+        }
     </style>
 </head>
 <body>
@@ -613,9 +622,9 @@
                 <span class="ie-bookmark" onclick="loadUrl('https://wiby.me')">🕹️ Wiby Retro Web</span>
                 <span class="ie-bookmark" onclick="loadUrl('https://example.com')">🌐 Example.com</span>
                 <span class="ie-bookmark" onclick="loadUrl('radio.html')">📻 Radio.html</span>
-                <span id="ie-mode-toggle" class="ie-mode-badge" onclick="toggleProxyMode()" title="Click to switch between Proxy Unblocker and Direct Iframe">🛡️ Mode: Auto-Proxy ON</span>
+                <span class="ie-mode-badge">Direct view</span>
             </div>
-            <iframe id="ie-frame" class="ie-content" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+            <iframe id="ie-frame" class="ie-content" title="Retro PC browser" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
             <div class="ie-statusbar">
                 <span id="ie-status">Done</span>
                 <span>🌐 Internet Zone</span>
@@ -798,6 +807,8 @@
             win.classList.remove('minimized');
             document.getElementById('start-menu').style.display = 'none';
             focusWindow(winId);
+            if(winId==='ie-win' && !ieHistory.length) loadUrl('https://en.wikipedia.org/wiki/Windows_XP');
+            if(winId==='cmd-win') document.getElementById('cmd-input').focus();
         }
 
         function closeWindow(winId) {
@@ -882,19 +893,6 @@
         // ==========================================
         let ieHistory = [];
         let ieHistoryIndex = -1;
-        let useProxyMode = true;
-
-        // Direct-frame friendly domains
-        const directAllowedDomains = ['wikipedia.org', 'bing.com', 'wiby.me', 'archive.org'];
-
-        function toggleProxyMode() {
-            useProxyMode = !useProxyMode;
-            const badge = document.getElementById('ie-mode-toggle');
-            badge.innerText = useProxyMode ? '🛡️ Mode: Auto-Proxy ON' : '⚡ Mode: Direct Iframe';
-            badge.style.background = useProxyMode ? '#d9ead3' : '#fff2cc';
-            ieRefresh();
-        }
-
         function openJukeboxInIE() {
             openWindow('ie-win');
             loadUrl('radio.html');
@@ -933,76 +931,20 @@
                 ieHistoryIndex = ieHistory.length - 1;
             }
 
-            const isLocal = !url.startsWith('http');
-            const isDirectFriendly = directAllowedDomains.some(d => url.includes(d));
-
-            if (isLocal || !useProxyMode || isDirectFriendly) {
-                status.innerText = 'Opening page directly: ' + url;
-                frame.removeAttribute('srcdoc');
-                frame.src = url;
-                frame.onload = () => { status.innerText = 'Done'; };
-            } else {
-                loadViaUnblockerProxy(url);
-            }
+            const target = safePage(url);
+            if (!target) { status.textContent = 'Use an HTTPS address or an arcade page.'; return; }
+            status.textContent = 'Loading…';
+            frame.onload = () => { status.textContent = 'Use ↗ Tab if this site blocks embedded viewing.'; };
+            frame.src = target;
         }
 
-        async function loadViaUnblockerProxy(targetUrl) {
-            const status = document.getElementById('ie-status');
-            const frame = document.getElementById('ie-frame');
-            status.innerText = 'Unblocking & fetching ' + targetUrl + ' ...';
-
-            const proxies = [
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-                `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-            ];
-
-            for (const proxyUrl of proxies) {
-                try {
-                    const res = await fetch(proxyUrl);
-                    if (!res.ok) continue;
-                    let html = await res.text();
-
-                    // Inject <base> so all relative assets resolve + intercept link clicks to stay in IE
-                    const interceptorScript = `
-                        <base href="${targetUrl}">
-                        <script>
-                            document.addEventListener('click', function(e) {
-                                const a = e.target.closest('a');
-                                if (a && a.href) {
-                                    e.preventDefault();
-                                    window.parent.postMessage({ type: 'IE_NAV', url: a.href }, '*');
-                                }
-                            }, true);
-                        <\/script>
-                    `;
-
-                    if (html.includes('<head>')) {
-                        html = html.replace('<head>', '<head>' + interceptorScript);
-                    } else {
-                        html = interceptorScript + html;
-                    }
-
-                    frame.removeAttribute('src');
-                    frame.srcdoc = html;
-                    status.innerText = 'Loaded via Proxy Unblocker: ' + targetUrl;
-                    return;
-                } catch (err) {
-                    console.warn('Proxy attempt failed:', err);
-                }
-            }
-
-            // Fallback if proxy fails
-            status.innerText = 'Proxy blocked by remote firewall; attempting direct load...';
-            frame.removeAttribute('srcdoc');
-            frame.src = targetUrl;
+        function safePage(value) {
+            try {
+                const url = new URL(value, location.href);
+                if (url.protocol === 'https:' || url.origin === location.origin && url.protocol === 'http:') return url.href;
+            } catch {}
+            return null;
         }
-
-        // Listen for link clicks inside proxied pages
-        window.addEventListener('message', (e) => {
-            if (e.data && e.data.type === 'IE_NAV' && e.data.url) {
-                loadUrl(e.data.url);
-            }
-        });
 
         function ieBack() {
             if (ieHistoryIndex > 0) {
@@ -1026,7 +968,7 @@
 
         function openExternalTab() {
             const url = document.getElementById('ie-url').value.trim();
-            if (url) window.open(url, '_blank');
+            if (url && safePage(url)) window.open(safePage(url), '_blank', 'noopener,noreferrer');
         }
 
         // ==========================================
@@ -1171,9 +1113,11 @@
         // 7. NOTEPAD PERSISTENCE
         // ==========================================
         const noteArea = document.getElementById('notepad-area');
-        noteArea.value = localStorage.getItem('xp_notepad_text') || 'Welcome to Windows XP Professional!\n\n- Use Internet Explorer with Auto-Proxy ON to browse external sites.\n- Click Arcade Jukebox on the desktop to open radio.html.';
+        let note = '';
+        try { note = localStorage.getItem('xp_notepad_text'); } catch {}
+        noteArea.value = note || 'Welcome to Windows XP Professional!\n\n- Use the Tab button for sites that block embedded viewing.\n- Click Arcade Jukebox on the desktop to open radio.html.';
         noteArea.addEventListener('input', () => {
-            localStorage.setItem('xp_notepad_text', noteArea.value);
+            try { localStorage.setItem('xp_notepad_text', noteArea.value); } catch {}
         });
 
         // ==========================================
@@ -1185,7 +1129,8 @@
                 const body = document.getElementById('cmd-body');
                 const cmdText = input.value.trim();
 
-                body.innerHTML += `C:\\Documents and Settings\\Admin&gt;${cmdText}<br>`;
+                body.insertAdjacentText('beforeend', `C:\\Documents and Settings\\Admin>${cmdText}`);
+                body.append(document.createElement('br'));
                 const args = cmdText.split(' ');
                 const command = args[0].toLowerCase();
 
@@ -1197,6 +1142,9 @@
                     &nbsp;&nbsp;<b>cls</b>       - Clear screen<br>
                     &nbsp;&nbsp;<b>bsod</b>      - Trigger Blue Screen of Death<br>
                     &nbsp;&nbsp;<b>exit</b>      - Return to main.html<br><br>`;
+                } else if (command === '88mph') {
+                    window.Arcade?.put('roads', 1);
+                    body.innerHTML += '1.21 gigawatts. Still no sign of the dev.<br>Time traveller badge unlocked.<br><br>';
                 } else if (command === 'dir') {
                     body.innerHTML += ` Directory of C:\\Documents and Settings\\Admin<br><br>
                     10/18/2026  06:50 PM    &lt;DIR&gt;          Desktop<br>
@@ -1218,7 +1166,8 @@
                 } else if (command === 'exit') {
                     closeEmulator();
                 } else if (cmdText !== '') {
-                    body.innerHTML += `'${command}' is not recognized as an internal or external command.<br><br>`;
+                    body.insertAdjacentText('beforeend', `'${command}' is not recognized as an internal or external command.`);
+                    body.append(document.createElement('br'),document.createElement('br'));
                 }
 
                 input.value = '';
@@ -1242,11 +1191,6 @@
             document.getElementById('context-menu').style.display = 'none';
         });
 
-        // Open IE by default on startup
-        window.addEventListener('DOMContentLoaded', () => {
-            openWindow('ie-win');
-            loadUrl('https://en.wikipedia.org/wiki/Windows_XP');
-        });
     </script>
 </body>
 </html>

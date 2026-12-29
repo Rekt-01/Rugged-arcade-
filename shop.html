@@ -1,166 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Rugged Orphans — Rugged Arcade</title>
-  <meta name="theme-color" content="#0d0d0f">
-  <meta name="description" content="Rugged Orphans. A concept by Rugged Arcade.">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      min-height: 100vh;
-      background-color: #0d0d0f;
-      color: #ededec;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    /* TOP NAVIGATION */
-
-    header {
-      padding: 28px 40px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .site-name {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #8e8e93;
-      transition: color 0.15s ease;
-    }
-
-    .site-name:hover {
-      color: #ededec;
-    }
-
-    .back-link {
-      font-size: 13px;
-      color: #8e8e93;
-      transition: color 0.15s ease;
-    }
-
-    .back-link:hover {
-      color: #ededec;
-    }
-
-    /* CENTER SHOWCASE */
-
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 24px 60px;
-      text-align: center;
-    }
-
-    .artwork-wrap {
-      width: 100%;
-      max-width: 340px;
-      margin-bottom: 36px;
-    }
-
-    .pack-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 6px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    }
-
-    h1 {
-      font-size: clamp(24px, 3.5vw, 32px);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #ededec;
-    }
-
-    .subtitle {
-      margin-top: 10px;
-      max-width: 380px;
-      font-size: 15px;
-      line-height: 1.5;
-      color: #7c7c82;
-    }
-
-    /* FOOTER */
-
-    footer {
-      padding: 24px 40px;
-      text-align: center;
-      font-size: 12px;
-      color: #4a4a50;
-    }
-
-    /* MOBILE */
-
-    @media (max-width: 600px) {
-      header {
-        padding: 20px 24px;
-      }
-
-      .artwork-wrap {
-        max-width: 280px;
-        margin-bottom: 28px;
-      }
-
-      footer {
-        padding: 20px 24px;
-      }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0b19">
+  <title>Player card studio · Rugged Orphans</title>
+  <meta name="description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
+  <meta property="og:title" content="Player card studio · Rugged Orphans">
+  <meta property="og:description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
+  <meta property="og:image" content="https://www.ruggedorphans.xyz/IMG_5633.png">
+  <link rel="icon" href="pad.svg">
+  <link rel="preload" href="jersey.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hall.css">
+  <script defer src="records.js"></script>
+  <script defer src="hall.js"></script>
+  <script defer src="collection.js"></script><script defer src="studio.js"></script>
 </head>
-
-<body>
-
-  <header>
-    <a href="main.html" class="site-name">Rugged Arcade</a>
-    <a href="main.html" class="back-link">← Back to Arcade</a>
-  </header>
-
-  <main>
-    <div class="artwork-wrap">
-      <img
-        class="pack-image"
-        src="./Pack.png"
-        alt="Rugged Orphans concept artwork"
-        fetchpriority="high"
-        onerror="this.onerror=null; this.alt='Place Pack.png in this folder'; this.style.minHeight='360px'; this.style.background='#16161a'; this.style.display='grid'; this.style.placeItems='center'; this.style.color='#666'; this.style.fontSize='13px';"
-      >
+<body data-page="studio">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site"><a href="main.html">Rugged Arcade</a></header>
+  <main class="wrap" id="content">
+<div class="heading">
+      <span class="eyebrow">Rugged Orphans · Fan art</span>
+      <h1>Player card studio</h1>
+      <p>Turn your Orphan and your best run into a player card or an X banner. Your photo stays on this device.</p>
     </div>
-
-    <h1>Rugged Orphans</h1>
-    <p class="subtitle">An early concept from Rugged Arcade.</p>
+    <div class="studio">
+      <section class="preview">
+        <canvas id="card" width="1600" height="900" aria-label="Live preview of your artwork"></canvas>
+        <div class="actions">
+          <button id="save" class="btn" disabled>Save PNG<i data-icon="save"></i></button>
+          <button id="send" class="linebtn" hidden>Share</button>
+          <span id="format" class="fine">1600 × 900</span>
+        </div>
+        <p id="studioStatus" class="fine" role="status"></p>
+      </section>
+      <section class="panel options">
+        <label for="nick">Player name</label>
+        <input id="nick" autocomplete="off" maxlength="16" placeholder="ANON" spellcheck="false">
+        <label for="layout">Format</label>
+        <select id="layout"><option value="card">Arcade card</option><option value="banner">X banner</option></select>
+        <label for="theme">Style</label>
+        <select id="theme"><option value="0">Midnight arcade</option><option value="1">ApeChain blue</option><option value="2">Cherry soda</option><option value="3">Power surge</option><option value="4">After hours</option></select>
+        <div class="lockinfo"><a href="daily.html">Solve a daily</a> for Power surge. Earn <a href="leaderboard.html">3 badges</a> for After hours.</div>
+        <label for="stat">Show on card</label><select id="stat"></select>
+        <label>Artwork</label>
+        <div class="choice"><button id="mascot" class="linebtn">Mascot</button>
+          <button id="photo" class="linebtn">Choose photo</button>
+          <input type="file" id="upload" accept="image/png,image/jpeg,image/webp" hidden></div>
+        <a class="under" href="nft.html">Use an Orphan number <i data-icon="arrow"></i></a>
+      </section>
+    </div>
+    <details class="concept"><summary>From the archives · Original pack concept</summary><img src="Pack.png" loading="lazy" alt="Rugged Orphans pack concept artwork"></details>
   </main>
-
-  <footer>
-    Rugged Arcade
-  </footer>
-
+  <footer class="site"></footer>
 </body>
 </html>

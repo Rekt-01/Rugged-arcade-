@@ -1,309 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rugged Arcade</title>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: #0d061a;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      font-family: 'Press Start 2P', monospace;
-      overflow-x: hidden;
-    }
-
-    .arcade-container {
-      position: relative;
-      width: 100%;
-      max-width: 550px;
-      margin: 0 auto;
-      user-select: none;
-    }
-
-    .arcade-bg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .treasury-hud {
-      position: absolute;
-      top: 2.5%;
-      left: 3%;
-      z-index: 35;
-      background: rgba(13, 6, 26, 0.92);
-      border: 2px solid #00ffff;
-      box-shadow: 0 0 10px rgba(0, 255, 255, 0.6), 3px 3px 0px #ff00ff;
-      padding: 7px 10px;
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .treasury-hud:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 16px rgba(0, 255, 255, 0.95), 3px 3px 0px #ff00ff;
-      border-color: #ff00ff;
-    }
-
-    .treasury-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 7px;
-      color: #ff00ff;
-      letter-spacing: 0.05em;
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      background-color: #00ff66;
-      box-shadow: 0 0 6px #00ff66;
-      display: inline-block;
-      animation: blinkDot 1.5s infinite;
-    }
-
-    .treasury-balance {
-      font-size: 10px;
-      color: #00ffff;
-      text-shadow: 1px 1px 0px #000;
-      white-space: nowrap;
-    }
-
-    .treasury-usd {
-      font-size: 6.5px;
-      color: #b3a4c9;
-    }
-
-    .click-here {
-      font-size: 6px;
-      color: #ffff00;
-      text-align: center;
-      margin-top: 2px;
-      animation: blinkDot 1.2s infinite;
-    }
-
-    @keyframes blinkDot {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    .hotspot {
-      position: absolute;
-      display: block;
-      cursor: pointer;
-      text-decoration: none;
-      z-index: 10;
-      transition: all 0.15s ease-in-out;
-      border-radius: 4px;
-    }
-
-    .hotspot:hover {
-      background-color: rgba(255, 0, 255, 0.18);
-      box-shadow: 0 0 12px rgba(0, 255, 255, 0.8), inset 0 0 8px rgba(255, 0, 255, 0.6);
-      border: 1px solid rgba(0, 255, 255, 0.8);
-    }
-
-    .hotspot::after {
-      content: attr(data-label);
-      position: absolute;
-      bottom: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(13, 6, 26, 0.9);
-      color: #00ffff;
-      border: 1px solid #ff00ff;
-      padding: 4px 6px;
-      font-size: 8px;
-      white-space: nowrap;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease;
-      margin-bottom: 4px;
-      box-shadow: 2px 2px 0px #000;
-      z-index: 30;
-    }
-
-    .hotspot:hover::after {
-      opacity: 1;
-    }
-
-    .leaderboard { top: 21%; left: 2%; width: 22%; height: 23%; }
-    .spaceman { top: 3%; left: 76%; width: 22%; height: 29%; }
-    .shop-sign { top: 29%; left: 75%; width: 24%; height: 12%; }
-    .info-sign { top: 39%; left: 63.5%; width: 10.5%; height: 7%; }
-    .toilet-door { top: 38%; left: 43%; width: 13.5%; height: 14.5%; }
-    .jukebox { top: 46.5%; left: 63.5%; width: 11.5%; height: 9.5%; }
-    .retro-pc { top: 48%; left: 29%; width: 13%; height: 10%; }
-    .game-over { top: 30.5%; left: 42%; width: 15%; height: 7.5%; }
-
-    .arcade-1 { top: 51%; left: 1%; width: 19%; height: 36%; }
-    .arcade-2 { top: 49.5%; left: 16%; width: 15%; height: 27%; }
-    .arcade-3 { top: 52.5%; left: 24%; width: 20%; height: 10%; }
-    .arcade-4 { top: 53%; left: 65%; width: 24%; height: 28%; }
-    .arcade-5 { top: 58%; left: 83%; width: 16%; height: 36%; }
-
-    .shopkeeper-trigger {
-      position: absolute;
-      top: 47%;
-      left: 84%;
-      width: 11%;
-      height: 7%;
-      cursor: pointer;
-      z-index: 20;
-    }
-
-    .speech-bubble {
-      position: absolute;
-      top: 50%;
-      right: 14%;
-      width: 28%;
-      background: #ffffff;
-      color: #000000;
-      border: 3px solid #000000;
-      padding: 6px;
-      font-size: 6px;
-      line-height: 1.4;
-      text-align: center;
-      box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.7);
-      z-index: 25;
-      cursor: pointer;
-      display: none;
-      animation: floatBubble 2.5s ease-in-out infinite;
-    }
-
-    .speech-bubble.active {
-      display: block;
-    }
-
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      top: -9px;
-      right: 18px;
-      border-width: 0 7px 9px;
-      border-style: solid;
-      border-color: transparent transparent #ffffff transparent;
-      display: block;
-      width: 0;
-      z-index: 2;
-    }
-
-    .speech-bubble::before {
-      content: '';
-      position: absolute;
-      top: -13px;
-      right: 15px;
-      border-width: 0 10px 12px;
-      border-style: solid;
-      border-color: transparent transparent #000000 transparent;
-      display: block;
-      width: 0;
-      z-index: 1;
-    }
-
-    @keyframes floatBubble {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0b19">
+  <title>Rugged Arcade · Rugged Orphans</title>
+  <meta name="description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
+  <meta property="og:title" content="Rugged Arcade · Rugged Orphans">
+  <meta property="og:description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
+  <meta property="og:image" content="https://www.ruggedorphans.xyz/IMG_5633.png">
+  <link rel="icon" href="pad.svg">
+  <link rel="preload" href="jersey.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hall.css">
+  <script defer src="records.js"></script>
+  <script defer src="hall.js"></script>
+  <script defer src="collection.js"></script>
 </head>
-<body>
-
-  <div class="arcade-container">
-    <img src="IMG_5676.jpeg" alt="Rugged Arcade" class="arcade-bg">
-
-
-
-    <div class="speech-bubble" id="speechBubble" title="Click for next message">
-      Welcome to rugged orphans arcade. Click the items to explore more . Click me again for more information.
+<body data-page="home">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site"><a href="main.html">Rugged Arcade</a></header>
+  <main class="wrap" id="content">
+<section class="hero">
+      <div class="scene">
+        <img class="hall" fetchpriority="high" src="IMG_5676.jpeg" alt="">
+        <div class="rays"></div>
+        <button data-chat class="star" aria-label="Talk to the Orphan">
+          <img src="IMG_5633.png" alt="" width="1024" height="1024" fetchpriority="high">
+          <span class="hint" aria-hidden="true">···</span>
+        </button>
+        <button id="speech" aria-live="polite" hidden></button>
+        <a class="roomlink" href="room.html"><i data-icon="room"></i>Explore room<i data-icon="arrow"></i></a>
+      </div>
+      <div class="headline">
+        <div class="eyebrow"><span class="pip"></span> ApeChain <b>/</b> Free play</div>
+        <h1>Rugged<br><em>Arcade</em></h1>
+        <p>Six games. Zero gas. One working toilet.</p>
+        <div class="actions">
+          <a class="btn" href="daily.html"><i data-icon="bolt"></i>Daily challenge</a>
+          <a class="linebtn" href="#games">All games<i data-icon="down"></i></a>
+        </div>
+      </div>
+    </section>
+    <div class="utility">
+      <a href="nft.html"><span class="pip"></span><b data-supply>1,111</b> <span data-supply-label>Orphans</span> <i data-icon="out"></i></a>
+      <a href="leaderboard.html"><i data-icon="bolt"></i><b data-streak>0</b> day streak</a>
+      <a href="shop.html"><i data-icon="card"></i>Player card studio<i data-icon="arrow"></i></a>
     </div>
-    <div class="shopkeeper-trigger" id="shopkeeper" title="Talk to Clerk"></div>
-
-    <a href="https://www.ruggedorphans.xyz" target="_blank" class="hotspot game-over" data-label="RUGGED ORPHANS"></a>
-    <a href="leaderboard.html" class="hotspot leaderboard" data-label="LEADERBOARD"></a>
-    <a href="nft.html" class="hotspot spaceman" data-label="NFTs"></a>
-    <a href="shop.html" class="hotspot shop-sign" data-label="PRIZES / SHOP"></a>
-    <a href="discord.html" class="hotspot info-sign" data-label="DISCORD / INFO"></a>
-    <a href="toilet.html" class="hotspot toilet-door" data-label="TOILETS"></a>
-    <a href="radio.html" class="hotspot jukebox" data-label="RADIO JUKEBOX"></a>
-    <a href="pc.html" class="hotspot retro-pc" data-label="PC TERMINAL (pc.html)"></a>
-
-    <a href="arcade1.html" class="hotspot arcade-1" data-label="ARCADE 1"></a>
-    <a href="arcade2.html" class="hotspot arcade-2" data-label="ARCADE 2"></a>
-    <a href="arcade-3.html" class="hotspot arcade-3" data-label="ARCADE 3"></a>
-    <a href="arcade4.html" class="hotspot arcade-4" data-label="ARCADE 4"></a>
-    <a href="arcade5.html" class="hotspot arcade-5" data-label="ARCADE 5"></a>
-  </div>
-
-  <script>
-    const phrases = [
-      "Welcome to rugged orphans arcade. Click the items to explore more . Click me again for more information.",
-      "Check out the toilet! It was the last place I seen the dev... 🚽👀",
-      "Go inspect the jukebox and the PC terminal! 📻💻",
-      "Some of our games are broken—don’t put your money in, they will rug you! 🎰💀"
-    ];
-
-    let currentIndex = 0;
-    const bubble = document.getElementById('speechBubble');
-    const clerk = document.getElementById('shopkeeper');
-    let hideTimer = null;
-
-    function showWelcomeMessage() {
-      currentIndex = 0;
-      bubble.textContent = phrases[currentIndex];
-      bubble.classList.add('active');
-
-      if (hideTimer) clearTimeout(hideTimer);
-
-      hideTimer = setTimeout(() => {
-        bubble.classList.remove('active');
-      }, 6000);
-    }
-
-    function handleInteraction() {
-      if (!bubble.classList.contains('active')) {
-        currentIndex = (currentIndex + 1) % phrases.length;
-        bubble.textContent = phrases[currentIndex];
-        bubble.classList.add('active');
-
-        if (hideTimer) clearTimeout(hideTimer);
-        hideTimer = setTimeout(() => {
-          bubble.classList.remove('active');
-        }, 6000);
-      } else {
-        currentIndex = (currentIndex + 1) % phrases.length;
-        bubble.textContent = phrases[currentIndex];
-
-        if (hideTimer) clearTimeout(hideTimer);
-        hideTimer = setTimeout(() => {
-          bubble.classList.remove('active');
-        }, 6000);
-      }
-    }
-
-    bubble.addEventListener('click', handleInteraction);
-    clerk.addEventListener('click', handleInteraction);
-
-    window.addEventListener('load', () => {
-      showWelcomeMessage();
-    });
-
-  </script>
-
+    <section class="games" id="games">
+      <div class="row"><h2>Select a game</h2><a href="leaderboard.html" class="under"><i data-icon="cup"></i> My scores</a></div>
+      <div class="shelf">
+      <a class="cabinet repair" href="daily.html">
+        <div class="poster">
+          <span class="num">01</span><span class="tag">DAILY</span>
+          <svg viewBox="0 0 48 40" aria-hidden="true"><use href="cabinets.svg#repair"/></svg>
+        </div>
+        <div class="details"><div><h3>Rug Repair</h3><span>Daily puzzle</span></div><i data-icon="play"></i></div>
+      </a>
+      <a class="cabinet invaders" href="arcade1.html">
+        <div class="poster">
+          <span class="num">02</span>
+          <svg viewBox="0 0 48 40" aria-hidden="true"><use href="cabinets.svg#invaders"/></svg>
+        </div>
+        <div class="details"><div><h3>Rugged Invaders</h3><span>Space shooter</span></div><i data-icon="play"></i></div>
+      </a>
+      <a class="cabinet bag" href="arcade2.html">
+        <div class="poster">
+          <span class="num">03</span>
+          <svg viewBox="0 0 48 40" aria-hidden="true"><use href="cabinets.svg#bag"/></svg>
+        </div>
+        <div class="details"><div><h3>Don’t Fumble the Bag</h3><span>30 second rush</span></div><i data-icon="play"></i></div>
+      </a>
+      <a class="cabinet pinball" href="arcade-3.html">
+        <div class="poster">
+          <span class="num">04</span>
+          <svg viewBox="0 0 48 40" aria-hidden="true"><use href="cabinets.svg#pinball"/></svg>
+        </div>
+        <div class="details"><div><h3>Rug Pinball</h3><span>Pinball</span></div><i data-icon="play"></i></div>
+      </a>
+      <a class="cabinet arena" href="arcade4.html">
+        <div class="poster">
+          <span class="num">05</span>
+          <svg viewBox="0 0 48 40" aria-hidden="true"><use href="cabinets.svg#arena"/></svg>
+        </div>
+        <div class="details"><div><h3>Rug Arena</h3><span>Fighter · Landscape</span></div><i data-icon="play"></i></div>
+      </a>
+      <a class="cabinet world" href="arcade5.html">
+        <div class="poster">
+          <span class="num">06</span>
+          <svg viewBox="0 0 48 40" aria-hidden="true"><use href="cabinets.svg#world"/></svg>
+        </div>
+        <div class="details"><div><h3>Rugged World</h3><span>Platformer</span></div><i data-icon="play"></i></div>
+      </a>
+      </div>
+    </section>
+    <section class="after">
+      <div class="row"><h2>After hours</h2><a class="under" href="room.html">Explore room <i data-icon="arrow"></i></a></div>
+      <div class="extras">
+        <a href="radio.html"><span>♫</span> Jukebox <i data-icon="arrow"></i></a>
+        <a href="pc.html"><span>&gt;_</span> Retro PC <i data-icon="arrow"></i></a>
+        <a href="toilet.html"><span>WC</span> Toilets <i data-icon="arrow"></i></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site"></footer>
 </body>
 </html>

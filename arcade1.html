@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>RUGGED INVADERS: OVERDRIVE - 10 LEVELS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="cabinets.css">
+    <script src="records.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -22,7 +23,7 @@
             overflow: hidden;
             background-color: #060805;
             font-family: 'Rajdhani', sans-serif;
-            touch-action: none;
+            touch-action: manipulation;
         }
         .font-orbitron {
             font-family: 'Orbitron', sans-serif;
@@ -106,8 +107,8 @@
             text-shadow: 0 0 10px rgba(34, 197, 94, 0.85), 0 0 22px rgba(34, 197, 94, 0.45);
         }
         @keyframes pulseGlow {
-            0%, 100% { opacity: 0.85; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.03); }
+            0%, 100% { opacity: 0.85; }
+            50% { opacity: 1; }
         }
         .animate-pulse-glow {
             animation: pulseGlow 2.2s infinite ease-in-out;
@@ -628,7 +629,7 @@ class RuggedInvadersGame {
 
         this.state = 'MENU';
         this.score = 0;
-        this.highScore = parseInt(localStorage.getItem('ruggedInvadersHighScore10') || '0', 10);
+        this.highScore = window.Arcade?.best('invaders') || 0;
         this.level = 1;
         this.maxSectors = 10;
         this.combo = 1.0;
@@ -1321,7 +1322,7 @@ class RuggedInvadersGame {
         if (this.level >= this.maxSectors) {
             if (this.score > this.highScore) {
                 this.highScore = this.score;
-                localStorage.setItem('ruggedInvadersHighScore10', String(this.highScore));
+                window.Arcade?.score('invaders', this.highScore);
                 this.updateHighScoreUI();
             }
             setTimeout(() => {
@@ -1416,7 +1417,7 @@ class RuggedInvadersGame {
         this.state = 'GAMEOVER';
         if (this.score > this.highScore) {
             this.highScore = this.score;
-            localStorage.setItem('ruggedInvadersHighScore10', String(this.highScore));
+            window.Arcade?.score('invaders', this.highScore);
             this.updateHighScoreUI();
         }
 
@@ -1428,6 +1429,7 @@ class RuggedInvadersGame {
     }
 
     updateScoreUI() {
+        window.Arcade?.score('invaders', this.score);
         document.getElementById('scoreDisplay').textContent = String(this.score).padStart(6, '0');
         if (this.score > this.highScore) {
             this.highScore = this.score;

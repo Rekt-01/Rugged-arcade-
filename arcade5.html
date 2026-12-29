@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>RUGGED WORLD - 6-World Crypto Platformer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="cabinets.css">
+    <script src="records.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -170,7 +171,7 @@
             </div>
             <div class="w-full flex flex-col gap-2">
                 <button id="btnStart" class="neo-btn w-full py-3 sm:py-3.5 rounded-xl font-orbitron text-sm sm:text-lg font-black text-emerald-200 tracking-wider">
-                    MINT &amp; START CRUSADE
+                    START CRUSADE
                 </button>
                 <a href="main.html" class="neo-exit-btn w-full py-2.5 rounded-xl font-orbitron text-xs font-bold text-rose-200 tracking-wider block">
                     EXIT TO MAIN MENU
@@ -913,6 +914,7 @@ class RuggedWorldGame {
     }
 
     updateHUD() {
+        window.Arcade?.score('world', this.score);
         document.getElementById('scoreText').textContent = String(this.score).padStart(6, '0');
         document.getElementById('coinText').textContent = String(this.coins).padStart(2, '0');
         document.getElementById('worldNameText').textContent = WORLDS[this.worldIdx].name;

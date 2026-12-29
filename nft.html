@@ -1,145 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coming Soon — Rugged Arcade</title>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: #000011;
-      min-height: 100vh;
-      overflow: hidden;
-      font-family: 'Press Start 2P', monospace;
-      color: #fff;
-    }
-
-    .stars {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(ellipse at bottom, #1a1a3a 0%, #000 70%);
-    }
-
-    .stars::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: 
-        radial-gradient(1px 1px at 20% 30%, #fff, transparent),
-        radial-gradient(1px 1px at 40% 70%, #fff, transparent),
-        radial-gradient(1px 1px at 60% 20%, #fff, transparent),
-        radial-gradient(1px 1px at 80% 50%, #fff, transparent),
-        radial-gradient(1px 1px at 10% 80%, #fff, transparent),
-        radial-gradient(1px 1px at 90% 10%, #fff, transparent);
-      background-size: 100% 100%;
-      opacity: 0.7;
-    }
-
-    .earth {
-      position: absolute;
-      bottom: 5%;
-      left: 8%;
-      font-size: 80px;
-      filter: drop-shadow(0 0 10px #4a90d9);
-    }
-
-    .moon {
-      position: absolute;
-      top: 10%;
-      right: 8%;
-      font-size: 60px;
-      filter: drop-shadow(0 0 8px #ccc);
-    }
-
-    .rocket-path {
-      position: absolute;
-      bottom: 15%;
-      left: 18%;
-      animation: fly 8s linear infinite;
-    }
-
-    .rocket {
-      font-size: 50px;
-      transform: rotate(-45deg);
-      filter: drop-shadow(0 0 6px #ffaa00);
-    }
-
-    .smoke {
-      position: absolute;
-      bottom: -10px;
-      left: -20px;
-      font-size: 28px;
-      opacity: 0.7;
-      animation: puff 0.6s ease-out infinite;
-    }
-
-    .smoke:nth-child(2) { animation-delay: 0.2s; left: -35px; font-size: 22px; }
-    .smoke:nth-child(3) { animation-delay: 0.4s; left: -50px; font-size: 16px; }
-
-    @keyframes fly {
-      0%   { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(70vw, -60vh) scale(0.6); }
-    }
-
-    @keyframes puff {
-      0%   { opacity: 0.8; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(20px) scale(1.5); }
-    }
-
-    .message {
-      position: absolute;
-      top: 45%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      z-index: 2;
-    }
-
-    .message h1 {
-      font-size: clamp(16px, 4vw, 28px);
-      color: #ffcc00;
-      text-shadow: 0 0 10px #ffaa00, 0 0 20px #ff6600;
-      margin-bottom: 12px;
-    }
-
-    .message p {
-      font-size: 10px;
-      color: #aaa;
-    }
-
-    .back {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #00ccff;
-      font-size: 9px;
-      text-decoration: none;
-      text-shadow: 0 0 6px #00ccff;
-    }
-    .back:hover { color: #ffcc00; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0b19">
+  <title>Find your Orphan · Rugged Orphans</title>
+  <meta name="description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
+  <meta property="og:title" content="Find your Orphan · Rugged Orphans">
+  <meta property="og:description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
+  <meta property="og:image" content="https://www.ruggedorphans.xyz/IMG_5633.png">
+  <link rel="icon" href="pad.svg">
+  <link rel="preload" href="jersey.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hall.css">
+  <script defer src="records.js"></script>
+  <script defer src="hall.js"></script>
+  <script defer src="collection.js"></script>
 </head>
-<body>
-  <div class="stars"></div>
-
-  <div class="earth">🌍</div>
-  <div class="moon">🌙</div>
-
-  <div class="rocket-path">
-    <div class="smoke">💨</div>
-    <div class="smoke">💨</div>
-    <div class="smoke">💨</div>
-    <div class="rocket">🚀</div>
-  </div>
-
-  <div class="message">
-    <h1>COMING SOON</h1>
-    <p>RUGGED ARCADE</p>
-  </div>
-
-  <a href="main.html" class="back">← BACK TO ARCADE</a>
+<body data-page="nft">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site"><a href="main.html">Rugged Arcade</a></header>
+  <main class="wrap" id="content">
+<div class="heading"><span class="eyebrow"><span class="pip"></span>ApeChain · Collection</span>
+      <h1>Find your Orphan</h1>
+      <p>Look up a number, check its public artwork and take it to the card studio. No wallet needed.</p>
+    </div>
+    <div class="columns">
+      <section class="panel">
+        <div class="row"><h2>Rugged Orphans</h2><button class="square" id="reload" aria-label="Refresh supply"><i data-icon="refresh"></i></button></div>
+        <div class="supply"><span data-supply>1,111</span> <span data-supply-label>total supply</span></div>
+        <progress value="0" max="1111" aria-label="Mint progress"></progress>
+        <p id="sync" class="fine" role="status">Reading ApeChain…</p>
+        <form id="finder">
+          <label for="number">Orphan number</label>
+          <div class="fields"><input id="number" inputmode="numeric" min="1" max="1111" type="number" step="1" required placeholder="1 – 1111"><button class="btn">Look up</button></div>
+        </form>
+        <div class="actions">
+          <a class="under" href="https://opensea.io/collection/rugged-orphans" rel="noopener noreferrer" target="_blank">OpenSea <i data-icon="out"></i></a>
+          <button class="under" type="button" id="contract">Copy contract <i data-icon="copy"></i></button>
+        </div>
+      </section>
+      <section class="panel lookup">
+        <div class="portrait"><img id="portrait" src="IMG_5633.png" alt="Arcade mascot"></div>
+        <h2 id="orphan">The arcade mascot</h2>
+        <p id="result" aria-live="polite">Waiting for the reveal? You can still design a card with the mascot or your own photo.</p>
+        <div id="traits"></div>
+        <div class="actions">
+          <a id="make" class="btn" href="shop.html">Make a card <i data-icon="card"></i></a>
+          <a class="under" id="item" hidden target="_blank" rel="noopener noreferrer">OpenSea item <i data-icon="out"></i></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site"></footer>
 </body>
 </html>

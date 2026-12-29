@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0b19">
+  <title>Rug Repair · Rugged Orphans</title>
+  <meta name="description" content="Get the power back on in as few moves as possible. Play the same daily circuit as your friends and send a challenge link.">
+  <meta property="og:title" content="Rug Repair · Rugged Orphans">
+  <meta property="og:description" content="Get the power back on in as few moves as possible. Play the same daily circuit as your friends and send a challenge link.">
+  <meta property="og:image" content="https://www.ruggedorphans.xyz/IMG_5633.png">
+  <link rel="icon" href="pad.svg">
+  <link rel="preload" href="jersey.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hall.css">
+  <script defer src="records.js"></script>
+  <script defer src="hall.js"></script>
+  <script defer src="circuit.js"></script><script defer src="daily.js"></script>
+</head>
+<body data-page="home">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site"><a href="main.html">Rugged Arcade</a></header>
+  <main class="wrap" id="content">
+<div class="puzzle">
+      <section class="boardbox panel">
+        <div class="row"><span id="mode" class="eyebrow">Daily challenge</span><strong id="moves" aria-live="polite">0 moves</strong></div>
+        <div id="board" aria-label="Circuit board"></div>
+        <div class="row controls">
+          <button class="linebtn" id="reset"><i data-icon="refresh"></i>Reset</button>
+          <button class="linebtn" id="hint">Hint</button>
+          <button class="btn" id="mix">Practice</button>
+        </div>
+      </section>
+      <section class="instructions">
+        <span class="eyebrow"><i data-icon="bolt"></i><span id="when"></span></span>
+        <h1>Rug Repair</h1>
+        <p>Someone pulled the plug. Tap tiles to rotate them clockwise. Connect the <b>bolt</b> on the left to the <b>socket</b> on the right in as few moves as possible.</p>
+        <div id="challenge" hidden></div>
+        <div id="outcome" role="status"></div>
+        <div id="share" hidden>
+          <button id="copy" class="btn">Challenge a friend <i data-icon="copy"></i></button>
+          <p class="fine">Copies a link with your best moves for this board. No personal details.</p>
+        </div>
+        <div class="row stats"><a class="under" href="leaderboard.html">My scores <i data-icon="arrow"></i></a>
+          <span class="chip"><span data-streak>0</span> day streak</span>
+        </div>
+        <p class="fine" data-storage>One new board at midnight UTC. Practice rounds don’t affect your streak.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site"></footer>
+</body>
+</html>

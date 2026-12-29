@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>DON'T FUMBLE THE BAG</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="cabinets.css">
+    <script src="records.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -125,7 +126,7 @@
             </p>
             <div class="w-full flex flex-col gap-2.5 pointer-events-auto">
                 <button id="btnStart" type="button" onclick="window.startTradingGame(event)" class="dex-btn w-full py-3.5 rounded-xl font-orbitron text-sm font-black text-emerald-200 tracking-wider">
-                    START TRADING
+                    START GAME
                 </button>
                 <a href="main.html" class="dex-exit-btn w-full py-2.5 rounded-xl font-orbitron text-xs font-bold text-rose-200 block text-center">
                     EXIT TO MAIN MENU
@@ -551,6 +552,7 @@ class DontFumbleTheBagGame {
                 if (b.x + b.size / 2 > bagBox.x && b.x - b.size / 2 < bagBox.x + bagBox.w &&
                     b.y + b.size / 2 > bagBox.y && b.y - b.size / 2 < bagBox.y + bagBox.h) {
                     this.bananasCaught++;
+                    window.Arcade?.score('bag', this.bananasCaught);
                     this.score += 300;
                     this.sfx.catchBanana();
                     this.spawnParticles(b.x, b.y, '#f5c71a');

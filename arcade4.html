@@ -6,8 +6,9 @@
     <meta name="referrer" content="no-referrer">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>RUG ARENA - MORTAL KOMBAT EDITION</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Rug Arena · Rugged Orphans</title>
+    <link rel="stylesheet" href="cabinets.css">
+    <script src="records.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -107,17 +108,11 @@
 </head>
 <body class="text-white antialiased">
 
-<!-- FINISH HIM AUDIO (Only triggered when Captain Otter hits 0% HP) -->
-<audio id="finishAudio" preload="auto">
-    <source src="https://www.myinstants.com/media/sounds/finish-him.mp3" type="audio/mpeg">
-    <source src="https://www.myinstants.com/media/sounds/mortal-kombat-finish-him.mp3" type="audio/mpeg">
-    <source src="https://www.myinstants.com/media/sounds/finish-him_1.mp3" type="audio/mpeg">
-</audio>
-
 <!-- PORTRAIT WARNING OVERLAY -->
 <div id="orientation-warning">
     <div class="font-orbitron text-2xl sm:text-4xl font-black text-rose-500 mb-3 tracking-wider">ROTATE DEVICE TO LANDSCAPE</div>
     <p class="text-slate-300 text-sm sm:text-base max-w-md">Rug Arena requires landscape orientation so both fighters start at opposite ends of the arena.</p>
+    <a class="mk-exit-btn mt-6 px-4 py-3 rounded-lg" href="main.html">Back to arcade</a>
 </div>
 
 <div id="app-wrapper">
@@ -341,7 +336,7 @@ function createBodySprite(grid, scale = 4, flipX = false) {
 class SoundFX {
     constructor() {
         this.ctx = null;
-        this.finishAudio = document.getElementById('finishAudio');
+
     }
 
     init() {
@@ -384,29 +379,7 @@ class SoundFX {
         if (window.innerHeight > window.innerWidth) return;
         this.tone(95, 32, 0.7, 'sawtooth', 0.25);
 
-        if (this.finishAudio) {
-            this.finishAudio.volume = 1.0;
-            this.finishAudio.currentTime = 0;
-            const playPromise = this.finishAudio.play();
-            if (playPromise !== undefined) {
-                playPromise.catch(() => {
-                    this.speakFallback();
-                });
-            }
-        } else {
-            this.speakFallback();
-        }
-    }
-
-    speakFallback() {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance('Finish Him!');
-            u.pitch = 0.2;
-            u.rate = 0.75;
-            u.volume = 1.0;
-            window.speechSynthesis.speak(u);
-        }
+        this.tone(760, 150, 0.3, 'square', 0.05);
     }
 
     fatality() {
@@ -424,7 +397,7 @@ class RugArenaGame {
 
         this.arenaImg = new Image();
         this.arenaImg.crossOrigin = 'anonymous';
-        this.arenaImg.src = 'https://raw.githubusercontent.com/Rekt-01/Rugged-arcade-/main/arena.png';
+        this.arenaImg.src = 'arena.png';
 
         const scale = 4;
         this.sprites = {
@@ -627,6 +600,7 @@ class RugArenaGame {
         if (dist < 105) {
             const dmg = type === 'punch' ? 12 : 18;
             this.otter.hp = Math.max(0, this.otter.hp - dmg);
+            window.Arcade?.score('arena', 100 - this.otter.hp);
             this.sfx.hit();
             this.shake = 0.18;
             this.spawnBlood(this.otter.x + 32, this.otter.y + 30, 16);

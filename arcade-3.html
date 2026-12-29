@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>RUG PINBALL - ARCADE EDITION</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="cabinets.css">
+    <script src="records.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -297,7 +298,7 @@ class RugPinballGame {
 
         this.bestScore = 0;
         try {
-            this.bestScore = parseInt(localStorage.getItem('rugPinballBestV3') || '0', 10) || 0;
+            this.bestScore = window.Arcade?.best('pinball') || 0;
         } catch (e) {}
 
         this.score = 0;
@@ -500,7 +501,7 @@ class RugPinballGame {
         this.score += gain;
         if (this.score > this.bestScore) {
             this.bestScore = this.score;
-            try { localStorage.setItem('rugPinballBestV3', String(this.bestScore)); } catch (e) {}
+            window.Arcade?.score('pinball', this.bestScore);
         }
         if (x !== undefined && y !== undefined) {
             this.popups.push({ x, y, text: `+${gain.toLocaleString()}`, color, alpha: 1.0, vy: -45 });
