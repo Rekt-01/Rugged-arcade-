@@ -107,7 +107,10 @@
     const id=$('#number').valueAsNumber;
     const result=$('#result'), make=$('#make'),item=$('#item'),art=$('#portrait');
     const base='Orphan #'+id;
+    const link=$('#link');
+    if(link)link.hidden=true;
     $('#finder button').disabled=true;
+    $('#number').readOnly=true;
     $('#traits').replaceChildren(); make.hidden=item.hidden=true;
     art.src='IMG_5633.png';art.alt='Arcade mascot';
     $('#orphan').textContent=base;
@@ -120,6 +123,12 @@
       }
       item.href='https://opensea.io/item/ape_chain/'+contract+'/'+id;
       item.hidden=false;
+      if(link) {
+        const url=new URL('nft.html',location.href);
+        url.searchParams.set('id',id);
+        link.onclick=()=>window.Arcade.copy(url.href,'Orphan link copied');
+        link.hidden=false;
+      }
       make.href='shop.html?id='+id; make.hidden=false;
       if(found.img) {
         found.img.alt=base; found.img.id='portrait';art.replaceWith(found.img);
@@ -135,6 +144,17 @@
       }
     } catch {
       result.textContent='Couldn’t check this number right now. Try again or open the collection on OpenSea.';
-    } finally { $('#finder button').disabled=false; }
+    } finally {
+      $('#finder button').disabled=false;
+      $('#number').readOnly=false;
+      if(result.getBoundingClientRect().bottom > innerHeight && scrollY<360) {
+        $('.lookup').scrollIntoView({block:'start'});
+      }
+    }
   };
+  const id=new URLSearchParams(location.search).get('id');
+  if(/^[1-9]\d{0,3}$/.test(id) && Number(id)<=cap) {
+    $('#number').value=id;
+    $('#finder').requestSubmit();
+  }
 })();

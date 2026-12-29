@@ -69,7 +69,7 @@
     word(serial?'ORPHAN #'+serial+'   /   APECHAIN':'ARCADE CLUB   /   APECHAIN',left,banner?431:657,banner?23:32,alt,width,false);
     if(!banner) {
       rect(0,H-90,W,92,accent);
-      word('RUGGEDORPHANS.XYZ',90,H-31,49,base,800);
+      word('WWW.RUGGEDORPHANS.XYZ',90,H-31,49,base,800);
       word('PLAYER CARD   //   FREE PLAY',W-565,H-35,28,base,500,false);
     }
     for(const xx of [20,W-67])for(const yy of [20,H-67]) {
@@ -118,7 +118,7 @@
   }
   async function init(){
     mascot.src='IMG_5633.png';
-    await Promise.all([mascot.decode(),document.fonts.load('96px Jersey'),document.fonts.load('700 36px Space').catch(()=>{})]);
+    await Promise.all([mascot.decode(),document.fonts.load('96px Jersey').catch(()=>{}),document.fonts.load('700 36px Space').catch(()=>{})]);
     ready=true;
     if(!selected)selected=mascot;
     draw();
