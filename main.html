@@ -227,21 +227,7 @@
   <div class="arcade-container">
     <img src="IMG_5676.jpeg" alt="Rugged Arcade" class="arcade-bg">
 
-    <a href="wallet.html" 
-       class="treasury-hud"
-       title="Open Team Vault & NFT Inventory">
-      <div class="treasury-header">
-        <span class="status-dot"></span>
-        <span>TEAM VAULT</span>
-      </div>
-      <div class="treasury-balance">
-        <span id="ape-balance">...</span> APE
-      </div>
-      <div class="treasury-usd" id="ape-usd">
-        OPEN VAULT ▸
-      </div>
-      <div class="click-here">CLICK HERE</div>
-    </a>
+
 
     <div class="speech-bubble" id="speechBubble" title="Click for next message">
       Welcome to rugged orphans arcade. Click the items to explore more . Click me again for more information.
@@ -317,67 +303,6 @@
       showWelcomeMessage();
     });
 
-    const TEAM_WALLET = "0xf3e5ec8b4aaab49186486965529e07b5f61f9020";
-    const APECHAIN_RPC = "https://rpc.apechain.com/http";
-    let clerkPhraseAdded = false;
-
-    async function fetchTeamVault() {
-      const balanceEl = document.getElementById("ape-balance");
-      const usdEl = document.getElementById("ape-usd");
-
-      try {
-        const response = await fetch(APECHAIN_RPC, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            method: "eth_getBalance",
-            params: [TEAM_WALLET, "latest"],
-            id: 1
-          })
-        });
-
-        const data = await response.json();
-        const balanceWei = BigInt(data.result);
-        const balanceApe = Number(balanceWei) / 1e18;
-
-        const formattedApe = balanceApe.toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
-
-        balanceEl.textContent = formattedApe;
-
-        if (!clerkPhraseAdded) {
-          phrases.push(`TEAM VAULT IS STACKED WITH ${formattedApe} APE! 🦍💰`);
-          clerkPhraseAdded = true;
-        }
-
-        try {
-          const priceRes = await fetch(
-            "https://api.coingecko.com/api/v3/simple/price?ids=apecoin&vs_currencies=usd"
-          );
-          const priceData = await priceRes.json();
-          const apeUsd = priceData?.apecoin?.usd;
-
-          if (apeUsd) {
-            const totalUsd = (balanceApe * apeUsd).toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
-            });
-            usdEl.textContent = `≈ $${totalUsd} ▸ VAULT`;
-          }
-        } catch {
-          usdEl.textContent = "OPEN VAULT ▸";
-        }
-      } catch (err) {
-        console.error("Failed to load ApeChain balance:", err);
-        balanceEl.textContent = "ERR";
-      }
-    }
-
-    fetchTeamVault();
-    setInterval(fetchTeamVault, 60000);
   </script>
 
 </body>
