@@ -291,3 +291,35 @@ progress{display:block;width:100%;height:12px;accent-color:var(--mint);margin-to
 @media(min-width:375px) and (max-width:389px){.hero .btn{padding-inline:12px}}
 @media(min-width:366px) and (max-width:374px){.hero .roomlink{padding-inline:8px}}
 @media(max-width:540px){.headline h1{pointer-events:none}.star{right:-2%}.hint{right:11%}}
+
+/* High-visibility mint and player card actions */
+.feature-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 0}
+.feature-action{display:flex;align-items:center;gap:15px;min-width:0;min-height:90px;padding:17px 20px;border:1px solid;border-radius:12px;box-shadow:0 4px #090612,inset 0 1px #ffffff38;transition:transform .16s,background-color .16s,box-shadow .16s}
+.feature-mint{color:#211306;background:linear-gradient(115deg,#ffe78e 0%,#ffce54 100%);border-color:#ffecac}
+.feature-card{color:#082925;background:linear-gradient(115deg,#a1fbe4 0%,#64dfc3 100%);border-color:#b9ffeb}
+.feature-action:hover{transform:translateY(-2px);box-shadow:0 6px #090612,0 0 20px #ffffff20,inset 0 1px #ffffff60}
+.feature-action:active{transform:translateY(2px);box-shadow:0 1px #090612}
+.feature-action .feature-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:8px;background:#00000012}
+.feature-icon svg{width:26px;height:26px}
+.feature-copy{min-width:0;flex:1}
+.feature-copy strong{display:block;font:400 clamp(29px,3.8vw,40px)/.95 var(--display);letter-spacing:.01em}
+.feature-copy small{display:block;font-size:13px;font-weight:600;line-height:1.35;margin-top:5px}
+.feature-arrow{margin-left:auto;display:flex;align-items:center}
+.feature-arrow svg{width:22px;height:22px}
+.utility a:last-child{margin-left:auto;color:inherit;font-weight:500}
+.utility a:last-child:hover{color:var(--gold)}
+.utility a:last-child i:last-child{display:inline-flex}
+.site .visit-count{display:block;flex:0 0 auto;height:17px;width:auto;opacity:.58;max-width:90px;object-fit:contain}
+.site .visit-count[hidden]{display:none}
+@media(max-width:600px){
+  .feature-actions{gap:10px;margin-top:12px}
+  .feature-action{display:grid;grid-template-columns:1fr auto;gap:8px;align-content:start;min-height:116px;padding:11px 12px}
+  .feature-action .feature-icon{width:30px;height:30px}
+  .feature-icon svg{width:21px;height:21px}
+  .feature-copy{grid-column:1/-1;grid-row:2}
+  .feature-copy strong{font-size:clamp(24px,6.6vw,32px)}
+  .feature-copy small{font-size:11px;margin-top:4px}
+  .feature-arrow{grid-column:2;grid-row:1;align-self:start;margin-top:5px}
+  .feature-arrow svg{width:17px;height:17px}
+  .utility a:nth-child(2){display:flex}
+}

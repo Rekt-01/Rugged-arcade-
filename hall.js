@@ -22,7 +22,7 @@
   }
   const header = $('header.site');
   const current = document.body.dataset.page;
-  const nav = [['home','main','Arcade'],['scores','leaderboard','Scores'],['studio','shop','Card studio'],['nft','nft','Collection']];
+  const nav = [['home','main','Arcade'],['scores','leaderboard','Scores'],['studio','shop','Player card'],['nft','nft','Collection']];
   header.innerHTML = `<div class="wrap bar">
     <a class="brand" href="main.html"><img width="38" height="32" src="pad.svg" alt="">Rugged Orphans</a>
     <nav id="nav" aria-label="Main">${nav.map(([key,file,label])=>`<a href="${file}.html" ${key===current?'aria-current="page"':''}>${label}</a>`).join('')}<a href="discord.html" class="on-phone">Community</a></nav>
@@ -33,6 +33,21 @@
     </div></div>`;
   $('footer.site').innerHTML = `<div class="wrap"><span>Rugged Orphans <b>✦</b> ApeChain</span>
     <a href="intro.html">Play intro</a><a href="https://opensea.io/collection/rugged-orphans" target="_blank" rel="noopener noreferrer">OpenSea ↗</a><a href="discord.html">Community</a></div>`;
+  // Total homepage visits: first-party UI, anonymous number-only external badge.
+  // Both home URLs share one count; inner-page navigation does not increment it.
+  if(current==='home'){
+    const count=document.createElement('img');
+    count.className='visit-count';
+    count.alt='Total homepage visits';
+    count.referrerPolicy='no-referrer';
+    count.hidden=true;
+    count.addEventListener('load',()=>{
+      // Ignore oversized provider error badges instead of showing error text.
+      if(count.naturalHeight>0 && count.naturalWidth/count.naturalHeight<=4.5) count.hidden=false;
+    },{once:true});
+    $('footer.site .wrap').append(count);
+    count.src='https://hits.sh/www.ruggedorphans.xyz.svg?view=total&style=flat-square&label=%E2%80%8B&color=transparent&labelColor=transparent';
+  }
   const menu=$('#menu');
   function toggle(open) {
     header.classList.toggle('open',open);
