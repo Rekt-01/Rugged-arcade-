@@ -61,12 +61,12 @@
     // Offset banner text to keep the lower-left profile photo clear.
     const left=banner?337:90, width=banner?620:730;
     const name=nick.value.trim().toUpperCase()||'ANON';
-    word('RUGGED CLUB',left,banner?121:163,banner?62:87,accent,width);
+    word('RUGGED ORPHANS',left,banner?121:163,banner?62:87,accent,width);
     word(name,left+5,banner?278:414,banner?155:216,'#100b20',width);
     word(name,left,banner?269:402,banner?155:216,'#fff9e8',width);
     rect(left,banner?305:470,width,5,accent);
     word(stats[stat.value][1],left,banner?375:570,banner?33:39,'#fff9ee',width,false);
-    word(serial?'ORPHAN #'+serial+'   /   APECHAIN':'ARCADE CLUB   /   APECHAIN',left,banner?431:657,banner?23:32,alt,width,false);
+    word(serial?'ORPHAN #'+serial+'   /   APECHAIN':'RUGGED CLUB   /   APECHAIN',left,banner?431:657,banner?23:32,alt,width,false);
     if(!banner) {
       rect(0,H-90,W,92,accent);
       word('WWW.RUGGEDORPHANS.XYZ',90,H-31,49,base,800);
