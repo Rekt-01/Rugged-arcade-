@@ -99,22 +99,63 @@
     } catch { status('Couldn’t open this photo. Try a JPG or PNG.'); }
     finally {URL.revokeObjectURL(url);}
   };
-  const file=()=>'rugged-orphans-'+layout.value+'.png';
-  $('#save').onclick=()=>{
-    card.toBlob(blob=>{
-      if(!blob){status('Can’t export this image. Try the mascot.');return;}
-      const url=URL.createObjectURL(blob);
-      const link=document.createElement('a'); link.href=url;link.download=file();
-      document.body.append(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
-    },'image/png');
-  };
-  if(navigator.share && navigator.canShare?.({files:[new File(['test'],'test.png',{type:'image/png'})]})) {
-    $('#send').hidden=false;
-    $('#send').onclick=()=>card.toBlob(async blob=>{
-      try { await navigator.share({files:[new File([blob],file(),{type:'image/png'})]}); }
-      catch(e) { if(e.name!=='AbortError')status('Sharing unavailable. Save the PNG instead.'); }
-    });
+  const filename=()=>'rugged-orphans-'+layout.value+'.png';
+  const save=$('#save'),send=$('#send');
+  const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+    (/Mac/i.test(navigator.platform||'') && navigator.maxTouchPoints>1);
+  function canShareFile(image) {
+    try {return typeof navigator.share==='function' &&
+      typeof navigator.canShare==='function' && navigator.canShare({files:[image]});}
+    catch {return false;}
+  }
+  let fileSharing=false;
+  try {fileSharing=canShareFile(new File(['test'],'card.png',{type:'image/png'}));}
+  catch {}
+  const saveToPhotos=ios&&fileSharing;
+  function downloadImage(){
+    const name=filename();
+    try {
+      card.toBlob(blob=>{
+        if(!blob){status('Can’t export this image. Try the mascot.');return;}
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement('a'); link.href=url;link.download=name;
+        document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+        if(ios)status('To save to Photos, open the PNG in Files and choose Share → Save Image.');
+      },'image/png');
+    } catch {status('Can’t export this image. Try the mascot.');}
+  }
+  async function shareImage(){
+    let image;
+    try {
+      // Encode synchronously so Safari still has the tap's user activation
+      // when opening the native file share sheet.
+      const data=card.toDataURL('image/png');
+      if(!data.startsWith('data:image/png;base64,'))throw Error('PNG export failed');
+      const bytes=Uint8Array.from(atob(data.slice(data.indexOf(',')+1)),c=>c.charCodeAt(0));
+      image=new File([bytes],filename(),{type:'image/png'});
+    } catch {status('Can’t export this image. Try the mascot.');return;}
+    if(!canShareFile(image)){
+      status(saveToPhotos?'Photos sharing unavailable here. Tap Download instead.':'Sharing unavailable. Save the PNG instead.');
+      return;
+    }
+    try {
+      if(saveToPhotos)status('Choose Save Image in the share menu.');
+      await navigator.share({files:[image]});
+    } catch(e) {
+      if(e.name==='AbortError')status('');
+      else status(saveToPhotos?'Photos sharing unavailable here. Tap Download instead.':'Sharing unavailable. Save the PNG instead.');
+    }
+  }
+  save.onclick=saveToPhotos?shareImage:downloadImage;
+  if(saveToPhotos){
+    save.firstChild.nodeValue='Save image';
+    send.textContent='Download';
+    send.hidden=false;
+    send.onclick=downloadImage;
+  } else if(fileSharing) {
+    send.hidden=false;
+    send.onclick=shareImage;
   }
   async function init(){
     mascot.src='IMG_5633.png';
@@ -122,7 +163,7 @@
     ready=true;
     if(!selected)selected=mascot;
     draw();
-    $('#save').disabled=false;
+    save.disabled=send.disabled=false;
     const id=Number(new URLSearchParams(location.search).get('id'));
     if(!id || version)return;
     status('Checking the artwork on ApeChain…');
