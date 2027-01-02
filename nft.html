@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="hall.css?v=4">
   <script defer src="records.js"></script>
   <script defer src="hall.js?v=3"></script>
-  <script defer src="collection.js?v=2"></script>
+  <script defer src="collection.js?v=3"></script>
 </head>
 <body data-page="nft">
   <a class="skip" href="#content">Skip to content</a>
@@ -42,13 +42,16 @@
       <section class="panel lookup">
         <div class="portrait"><img id="portrait" src="IMG_5633.png" alt="Arcade mascot"></div>
         <h2 id="orphan">The arcade mascot</h2>
-        <p id="result" aria-live="polite">Waiting for the reveal? You can still design a card with the mascot or your own photo.</p>
+        <p id="result" aria-live="polite">Enter an Orphan number to view its original artwork, save it, or add it to a player card.</p>
         <div id="traits"></div>
         <div class="actions">
-          <a id="make" class="btn" href="shop.html">Make a card <i data-icon="card"></i></a>
+          <a id="make" class="btn" href="shop.html" hidden>Make a card <i data-icon="card"></i></a>
+          <button type="button" class="linebtn" id="downloadArt" hidden>Download PNG</button>
+          <button type="button" class="linebtn" id="saveArt" hidden>Save image / Share</button>
           <button type="button" class="under" id="link" hidden>Copy Orphan link <i data-icon="copy"></i></button>
           <a class="under" id="item" hidden target="_blank" rel="noopener noreferrer">OpenSea item <i data-icon="out"></i></a>
         </div>
+        <p id="saveStatus" class="fine" role="status"></p>
       </section>
     </div>
   </main>

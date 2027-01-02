@@ -26,7 +26,7 @@
   nick.value=(a.get('name')||'').slice(0,16);
   nick.addEventListener('change',()=>a.put('name',nick.value));
   function draw(){
-    if(!ready)return;
+    if(!ready||!selected)return;
     const banner=layout.value==='banner';
     const W=card.width=banner?1500:1600,H=card.height=banner?500:900;
     const [base,lighter,accent,alt]=palettes[theme.value];
@@ -82,6 +82,7 @@
   function use(image,id='',msg='') {
     selected=image;serial=id;
     status(msg);draw();
+    if(ready)save.disabled=send.disabled=false;
   }
   $('#photo').onclick=()=>$('#upload').click();
   $('#mascot').onclick=()=>{version++;use(mascot);};
@@ -92,14 +93,15 @@
       status('Choose a JPG, PNG or WebP under 12 MB.');return;
     }
     const now=++version;
+    save.disabled=send.disabled=true;
     const url=URL.createObjectURL(f);
     try {
       const img=new Image();img.src=url;await img.decode();
       if(now===version)use(img,'','Your photo is centre-cropped and stays in this tab.');
-    } catch { status('Couldn’t open this photo. Try a JPG or PNG.'); }
+    } catch { if(now===version)use(mascot,'','Couldn’t open this photo. Try a JPG or PNG.'); }
     finally {URL.revokeObjectURL(url);}
   };
-  const filename=()=>'rugged-orphans-'+layout.value+'.png';
+  const filename=()=>'rugged-orphans-'+(serial?serial+'-':'')+layout.value+'.png';
   const save=$('#save'),send=$('#send');
   const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent) ||
     (/Mac/i.test(navigator.platform||'') && navigator.maxTouchPoints>1);
@@ -116,14 +118,14 @@
     const name=filename();
     try {
       card.toBlob(blob=>{
-        if(!blob){status('Can’t export this image. Try the mascot.');return;}
+        if(!blob){status('Can’t export this image. Retry the artwork or select another picture.');return;}
         const url=URL.createObjectURL(blob);
         const link=document.createElement('a'); link.href=url;link.download=name;
         document.body.append(link);link.click();link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
         if(ios)status('To save to Photos, open the PNG in Files and choose Share → Save Image.');
       },'image/png');
-    } catch {status('Can’t export this image. Try the mascot.');}
+    } catch {status('Can’t export this image. Retry the artwork or select another picture.');}
   }
   async function shareImage(){
     let image;
@@ -134,7 +136,7 @@
       if(!data.startsWith('data:image/png;base64,'))throw Error('PNG export failed');
       const bytes=Uint8Array.from(atob(data.slice(data.indexOf(',')+1)),c=>c.charCodeAt(0));
       image=new File([bytes],filename(),{type:'image/png'});
-    } catch {status('Can’t export this image. Try the mascot.');return;}
+    } catch {status('Can’t export this image. Retry the artwork or select another picture.');return;}
     if(!canShareFile(image)){
       status(saveToPhotos?'Photos sharing unavailable here. Tap Download instead.':'Sharing unavailable. Save the PNG instead.');
       return;
@@ -157,6 +159,31 @@
     send.hidden=false;
     send.onclick=shareImage;
   }
+  async function loadToken(id) {
+    if(!Number.isInteger(id)||id<1||id>1111){status('Enter an Orphan number from 1 to 1,111.');return;}
+    const now=++version;
+    $('#studioNumber').value=String(id);
+    selected=mascot;serial='';draw();
+    save.disabled=send.disabled=true;
+    status('Loading Orphan #'+id+'…');
+    try {
+      const result=await a.lookup(id);
+      if(now!==version)return;
+      if(result.img){
+        use(result.img,id,'Using the public art for Orphan #'+id+'.');
+        const url=new URL(location.href);url.searchParams.set('id',id);
+        try{history.replaceState(null,'',url.href);}catch{}
+      }else{
+        status((result.missing?'Token not found.':result.waiting?'This token is not revealed yet.':'Artwork could not load.')+' Retry Load NFT or explicitly choose Mascot / Choose photo.');
+      }
+    }catch{
+      if(now===version)status('Couldn’t load Orphan #'+id+'. Retry Load NFT or choose another picture.');
+    }
+  }
+  $('#studioFinder').onsubmit=e=>{
+    e.preventDefault();
+    if(ready)loadToken($('#studioNumber').valueAsNumber);
+  };
   async function init(){
     mascot.src='IMG_5633.png';
     await Promise.all([mascot.decode(),document.fonts.load('96px Jersey').catch(()=>{}),document.fonts.load('700 36px Space').catch(()=>{})]);
@@ -164,16 +191,10 @@
     if(!selected)selected=mascot;
     draw();
     save.disabled=send.disabled=false;
+    $('#studioLookup').disabled=false;
     const id=Number(new URLSearchParams(location.search).get('id'));
-    if(!id || version)return;
-    status('Checking the artwork on ApeChain…');
-    try {
-      const result=await a.lookup(id);
-      if(version)return;
-      if(result.missing) status('No token found for this number. Showing the mascot.');
-      else if(result.img)use(result.img,id,'Using the public art for Orphan #'+id+'.');
-      else use(mascot,id,'Orphan #'+id+' · '+(result.waiting?'Waiting for reveal.':'Artwork unavailable.')+' Showing the mascot.');
-    } catch { if(!version)status('Couldn’t check this number. Showing the mascot.'); }
+    if(!id||version)return;
+    await loadToken(id);
   }
   init().catch(()=>status('Couldn’t load the studio. Refresh to try again.'));
 })();
