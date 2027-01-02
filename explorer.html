@@ -8,12 +8,13 @@
   <meta name="description" content="Explore 1,111 Rugged Orphans. Find rare traits, discover the daily Orphan and make your own art.">
   <link rel="icon" href="pad.svg">
   <link rel="stylesheet" href="hall.css?v=4">
-  <link rel="stylesheet" href="evolution.css?v=1">
+  <link rel="stylesheet" href="evolution.css?v=2">
   <script defer src="records.js"></script>
   <script defer src="hall.js?v=4"></script>
   <script defer src="collection.js?v=3"></script>
-  <script defer src="orphan-data.js?v=1"></script>
-  <script defer src="explorer.js?v=1"></script>
+  <script defer src="orphan-data.js?v=2"></script>
+  <script defer src="passport-card.js?v=1"></script>
+  <script defer src="explorer.js?v=2"></script>
 </head>
 <body data-page="explorer">
 <a class="skip" href="#content">Skip to content</a>
@@ -25,7 +26,7 @@
       <p>1,111 survivors. Four legends. Find your tribe in the wreckage.</p>
       <div class="evo-actions"><button class="btn" id="random" disabled>Random Orphan ↗</button><a class="linebtn" href="shop.html">Make your art</a></div>
     </div>
-    <div class="evo-ticket"><span class="eyebrow">Daily discovery · UTC</span><strong id="daily-number">—</strong><p>A different survivor each day.</p><button id="daily" class="linebtn" disabled>Meet today's Orphan</button><small id="daily-state"></small></div>
+    <div class="evo-ticket"><span class="eyebrow">Daily discovery · UTC</span><div id="daily-art" class="evo-art daily-art"><span>Daily original</span></div><strong id="daily-number">—</strong><p id="daily-date">A different survivor each UTC day.</p><button id="daily" class="linebtn" disabled>Meet today's Orphan</button><small id="daily-state"></small></div>
   </section>
   <div class="evo-tabs" role="group" aria-label="Explorer views">
     <button class="evo-tab" data-view="browse" aria-pressed="true">Explore</button>
@@ -40,7 +41,7 @@
       <div class="evo-actions"><button id="all" class="evo-pill" aria-pressed="true">All 1,111</button><button id="unique" class="evo-pill" aria-pressed="false">★ Four 1/1s</button><button id="rare" class="evo-pill" aria-pressed="false">Rare first</button></div>
     </div>
     <details class="evo-filter"><summary>Filter by traits <span id="filter-count"></span></summary><div id="categories" class="evo-pills"></div><div id="values" class="evo-pills" aria-label="Trait values"></div><div id="selected-filters" class="evo-pills"></div><button id="clear" class="under">Clear all filters</button></details>
-    <div class="evo-results"><strong id="result-count" role="status"></strong><small>Original reveal artwork</small></div>
+    <div class="evo-results"><strong id="result-count" role="status"></strong><small>Original artwork previews · independent trait rank</small></div>
     <div id="grid" class="evo-grid"></div>
     <div id="pagination" class="evo-pagination" hidden><button id="prev" class="linebtn">← Previous</button><span id="page-count"></span><button id="next" class="linebtn">Next →</button></div>
   </section>
@@ -49,11 +50,14 @@
     <p class="evo-note">Based on all 1,111 records in the verified reveal index. Counts show traits explicitly listed in original metadata, not current prices or OpenSea's ranking.</p>
     <div id="stats-categories" class="evo-pills"></div>
     <div id="stats-list" class="evo-stat-list"></div>
-    <details class="evo-filter"><summary>How rarity is calculated</summary><p class="evo-note">The four 1/1s are displayed separately. For the other 1,107 Orphans, a local trait score adds 1,107 divided by the number sharing each category's value, including absent traits. Higher scores rank first; ties share a rank. These are independently calculated collection ranks, not OpenSea ranks or valuations.</p></details>
+    <details class="evo-filter"><summary>How rarity is calculated</summary><p class="evo-note">The four 1/1s are displayed separately. For the other 1,107 Orphans, a local trait score adds 1,107 divided by the number sharing each category's value, including absent traits. Higher scores rank first; ties share a rank. These independent trait ranks are not OpenSea ranks, official marketplace rarity, ownership proof or valuations. Absent categories are counted only within ordinary 1,107 tokens when scoring; public frequency percentages use the full 1,111 supply. Each explicit trait is counted only once per token.</p></details>
   </section>
   <section id="passport" hidden>
     <div class="evo-pass"><p class="eyebrow">YOUR ORPHAN PASSPORT</p><h2 id="passport-total">0 / 1,111</h2><p>Meet Orphans and ⭐ save your favourites. Your progress lives on this device only, not a public leaderboard.</p><progress id="passport-progress" max="1111" value="0" aria-label="Orphans discovered"></progress><p id="passport-daily" class="fine"></p><div class="evo-actions"><button id="show-favorites" class="evo-pill" aria-pressed="true">Favourites</button><button id="show-visited" class="evo-pill" aria-pressed="false">Discovered</button><button id="reset-passport" class="under">Reset passport</button></div></div>
-    <div id="passport-grid" class="evo-grid"></div>
+    <div class="passport-share">
+      <div><p class="eyebrow">SHARE YOUR PROGRESS</p><h2>Your achievement card</h2><p>No wallet address, no login, no financial rewards. Save a graphic and share wherever you like.</p><div class="evo-actions"><button class="btn" id="passport-share" disabled>Save image / Share</button><button class="linebtn" id="passport-download" disabled>Download PNG</button></div><p id="passport-share-status" class="fine" role="status"></p></div>
+      <canvas id="passport-card" width="1080" height="1080" aria-label="Orphan Passport achievement card"></canvas>
+    </div><div id="passport-grid" class="evo-grid"></div>
     <div class="evo-pagination" id="passport-pagination" hidden><button class="linebtn" id="pass-prev">← Previous</button><span id="pass-page"></span><button class="linebtn" id="pass-next">Next →</button></div>
   </section>
   <dialog id="detail" class="evo-detail" aria-labelledby="detail-title">

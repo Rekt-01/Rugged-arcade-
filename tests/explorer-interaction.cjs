@@ -17,9 +17,9 @@ const html=fs.readFileSync('explorer.html','utf8'),nodes=Object.fromEntries([...
 const tabs=['browse','stats','passport'].map(v=>Object.assign(new Element('button'),{dataset:{view:v}}));
 const saved=new Map();
 const allFav=()=>{const out=[];function visit(n){if(n.dataset.fav)out.push(n);for(const item of n.children)visit(item);}Object.values(nodes).forEach(visit);return out;};
-const document={createElement:tag=>new Element(tag),querySelector:s=>s.startsWith('#')?nodes[s.slice(1)]:tabs.find(n=>s===('[data-view="'+n.dataset.view+'"]')),querySelectorAll:s=>s==='[data-view]'?tabs:s==='[data-fav]'?allFav():[]};
+const document={addEventListener(){},createElement:tag=>new Element(tag),querySelector:s=>s.startsWith('#')?nodes[s.slice(1)]:tabs.find(n=>s===('[data-view="'+n.dataset.view+'"]')),querySelectorAll:s=>s==='[data-view]'?tabs:s==='[data-fav]'?allFav():[]};
 class Observer{observe(){} unobserve(){}}
-const env={document,window:{OrphanData:{...D,load:async()=>data},Arcade:{lookup:async()=>({unavailable:true})},IntersectionObserver:Observer},IntersectionObserver:Observer,location:new URL('https://local.test/explorer.html'),localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)},URLSearchParams,crypto:require('node:crypto').webcrypto,confirm:()=>true,setTimeout,clearTimeout,Date};
+const env={document,window:{OrphanData:{...D,load:async()=>data,thumbnail:async()=>null,rememberThumbnail:()=>null},Arcade:{lookup:async()=>({unavailable:true})},IntersectionObserver:Observer},IntersectionObserver:Observer,location:new URL('https://local.test/explorer.html'),localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)},URLSearchParams,crypto:require('node:crypto').webcrypto,confirm:()=>true,setTimeout,clearTimeout,setInterval:()=>0,Date};
 const sleep=()=>new Promise(r=>setTimeout(r,10));
 const ids=grid=>grid.children.filter(c=>c.tag==='article').map(c=>Number(c.children[0].children[1].children[0].textContent.slice(1)));
 (async()=>{

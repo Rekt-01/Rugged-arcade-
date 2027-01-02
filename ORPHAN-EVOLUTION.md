@@ -17,3 +17,11 @@ Do not merge or deploy before owner approval. Based on main f9fd1564dd81cb8266b5
 
 ## Deployment and rollback
 Review the branch diff and complete browser tests at 320/390/768/desktop widths, inspect actual art load, use all four exports and native iPhone share. Merge only following explicit owner approval. GitHub Pages retains main; this branch must not be enabled as public Pages. Roll back by reverting the single feature commit; no schema or external state migrations.
+
+## Phase 2 — private-preview improvements
+- First 24 token thumbnails, all four 1/1s and eight consecutive UTC featured Orphans have 160px derived PNG previews from verified original CID bytes. The entire seed pack is 67,276 bytes; no full-collection prefetch. Other visible art is loaded through the unchanged verifier with at most two background jobs and one foreground detail job, with a bounded 64-thumbnail local cache. No thumbnail can be used to export a purported original NFT.
+- Daily featured Orphan is displayed on both landing pages and Explorer, deterministic across visitors by UTC day with refresh on visibility/day change. No random visitor-specific feature or backend.
+- Local Passport achievement card exports at 1080×1080 with explicit non-ownership disclaimer. No public leaderboard or wallet identity.
+- Studio includes Save/Download controls below mobile editing fields; the same existing file export function and disabled-state gate remain. Actual iPhone Photos permission and share-sheet delivery require a physical iPhone test.
+- Independent trait rank and score are named clearly, not OpenSea rarity. Minted-out collection CTA now reads "View Collection".
+- Private preview snapshot is derived from this branch only. Production main remains unchanged.

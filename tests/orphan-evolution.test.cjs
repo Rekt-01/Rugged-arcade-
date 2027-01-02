@@ -15,3 +15,10 @@ test('combined filter, exact token ID and passport filtering',()=>{
 });
 test('daily discovery cycles through every ID with no repeats',()=>{let days=[];for(let i=0;i<1111;i++)days.push(D.dailyId(new Date(Date.UTC(2027,0,1+i))));assert.equal(new Set(days).size,1111);assert(days.every(x=>x>=1&&x<=1111));});
 test('faulty metadata rejected',()=>{for(const mutate of [x=>x.contract='wrong',x=>x.tokens.pop(),x=>x.tokens[0][0]='bad',x=>x.tokens[1][0]=x.tokens[0][0],x=>x.tokens[0][1].push([0,5]),x=>x.tokens[0][1][0][1]=999]){const x=structuredClone(raw);mutate(x);assert.throws(()=>D.build(x));}});
+
+test('seeded thumbnails match exact token CIDs and are bounded PNG data',()=>{
+ const j=JSON.parse(fs.readFileSync(path.join(__dirname,'../orphan-thumbs.json')));
+ assert.equal(j.metadataRoot,D.REVEAL);
+ assert(Object.keys(j.previews).length>=28);
+ for(const [id,p] of Object.entries(j.previews)){assert.equal(p.cid,data.rows[Number(id)-1].cid);assert(/^data:image\/png;base64,/.test(p.src));assert(p.src.length<20000);}
+});

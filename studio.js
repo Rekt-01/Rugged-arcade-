@@ -179,6 +179,15 @@
     }
   }
   save.onclick=saveToPhotos?shareImage:downloadImage;
+  // Duplicate access to the same guarded save path below editing controls.
+  const bottom=$('#save-bottom'),downloadBottom=$('#download-bottom');
+  if(bottom&&downloadBottom){
+    bottom.onclick=()=>{if(!save.disabled)save.onclick();};
+    downloadBottom.onclick=()=>{if(!save.disabled)downloadImage();};
+    const sync=()=>{bottom.disabled=downloadBottom.disabled=save.disabled;};
+    if(typeof MutationObserver!=='undefined')new MutationObserver(sync).observe(save,{attributes:true,attributeFilter:['disabled']});
+    sync();
+  }
   if(saveToPhotos){
     save.firstChild.nodeValue='Save image';
     send.textContent='Download';

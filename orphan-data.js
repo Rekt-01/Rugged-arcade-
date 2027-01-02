@@ -74,6 +74,45 @@
     })().catch(e=>{promise=null;throw e;});
     return promise;
   }
-  const api={build,load,dailyId,CAP,CONTRACT,REVEAL,ABSENT};
+  // Small, CID-pinned thumbnail seeds and bounded device-local thumbnail reuse.
+  // Never used by the original-image loader or any download/export.
+  const thumbKey='rugged-orphans:thumbs:v2';
+  let seedPromise,thumbs=new Map(),flushTimer;
+  try{
+    if(typeof localStorage!=='undefined'){
+      const stored=JSON.parse(localStorage.getItem(thumbKey)||'{}');
+      if(stored.root===REVEAL&&Array.isArray(stored.rows))for(const [id,p] of stored.rows.slice(-64))if(validPreview(p))thumbs.set(id,p);
+    }
+  }catch{}
+  function validPreview(p){return p&&typeof p.cid==='string'&&typeof p.src==='string'&&p.src.length<20000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p.src);}
+  function seeds(){
+    if(!seedPromise)seedPromise=(async()=>{
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
+      try{
+        const r=await fetch('orphan-thumbs.json?v=2',{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+        if(!r.ok)throw Error();
+        const j=await r.json();return j.metadataRoot===REVEAL&&j.previews&&typeof j.previews==='object'?j.previews:{};
+      }catch{return {};}finally{clearTimeout(timer);}
+    })();
+    return seedPromise;
+  }
+  async function thumbnail(row){
+    const a=thumbs.get(row.id);
+    if(validPreview(a)&&a.cid===row.cid){thumbs.delete(row.id);thumbs.set(row.id,a);return a.src;}
+    const b=(await seeds())[row.id];
+    return validPreview(b)&&b.cid===row.cid?b.src:null;
+  }
+  function rememberThumbnail(row,img){
+    try{
+      const c=document.createElement('canvas');c.width=c.height=160;
+      const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(img,0,0,160,160);
+      const p={cid:row.cid,src:c.toDataURL('image/png')};if(!validPreview(p))return null;
+      thumbs.delete(row.id);thumbs.set(row.id,p);while(thumbs.size>64)thumbs.delete(thumbs.keys().next().value);
+      clearTimeout(flushTimer);
+      flushTimer=setTimeout(()=>{try{localStorage.setItem(thumbKey,JSON.stringify({root:REVEAL,rows:[...thumbs]}));}catch{}},400);
+      return p.src;
+    }catch{return null;}
+  }
+  const api={build,load,dailyId,thumbnail,rememberThumbnail,CAP,CONTRACT,REVEAL,ABSENT};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.OrphanData=api;
 })(typeof window==='object'?window:globalThis);

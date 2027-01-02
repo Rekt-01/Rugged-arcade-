@@ -2,7 +2,7 @@
   'use strict';
   const $=s=>document.querySelector(s), D=window.OrphanData, A=window.Arcade;
   const PAGE=12, KEY='rugged-orphans:passport:v1';
-  let data, view='browse', mode='all', passMode='favorites', page=0, passPage=0,
+  let data, dailyDisplayed=0, passportCanvasReady=false, view='browse', mode='all', passMode='favorites', page=0, passPage=0,
       rare=false, id='', category=0, statsCategory=0, current=null;
   const traits=new Map();
   let passport={favorites:[],visited:[],daily:''}, storageOK=true;
@@ -27,6 +27,7 @@
     $('#passport-progress').value=visited.size;
     $('#passport-daily').textContent=(passport.daily===utc()?'Today’s Orphan discovered ✓':'Discover today’s Orphan')+(storageOK?' · This device only':' · Browser storage unavailable');
     $('#daily-state').textContent=passport.daily===utc()?'Discovered today ✓':'No wallet. No wagers.';
+    if(passportCanvasReady)drawPassport();
   }
   function toggleFav(row){
     if(favorites.has(row.id))favorites.delete(row.id);else favorites.add(row.id);
@@ -40,7 +41,7 @@
   // enqueue visible thumbnails; stale views do not start new network requests.
   const queue=[],cache=new Map(),pending=new Map();let workers=0;
   function pump(){
-    while(workers<3&&queue.length){
+    while(queue.length&&workers<(queue[0].priority?3:2)){
       const job=queue.shift();
       if(!job.active()){pending.delete(job.id);job.reject(Error('View changed'));continue;}
       workers++;
@@ -56,10 +57,10 @@
     if(cache.has(id))return Promise.resolve(cache.get(id));
     // A detail request may supersede an invisible queued card.
     if(pending.has(id)){
-      const old=pending.get(id);if(priority)old.active=()=>true;
+      const old=pending.get(id);if(priority){old.active=()=>true;old.priority=true;const i=queue.indexOf(old);if(i>=0){queue.splice(i,1);queue.unshift(old);pump();}}
       return old.promise;
     }
-    const job={id,active};
+    const job={id,active,priority};
     job.promise=new Promise((resolve,reject)=>{job.resolve=resolve;job.reject=reject;});
     pending.set(id,job);
     if(priority)queue.unshift(job);else queue.push(job);
@@ -68,11 +69,17 @@
   function showArt(box,row,priority=false){
     const stamp=String(row.id);box.dataset.current=stamp;
     box.replaceChildren(el('span','', 'Loading original…'));
-    art(row.id,()=>priority||box.isConnected,priority).then(src=>{
-      if(!box.isConnected||box.dataset.current!==stamp)return;
-      const image=el('img');image.alt='Original Orphan #'+row.id;image.src=src;image.decoding='async';box.replaceChildren(image);
+    const stillCurrent=()=>box.isConnected&&box.dataset.current===stamp;
+    (async()=>{
+      const seed=priority?null:await D.thumbnail(row);
+      if(!stillCurrent())return;
+      const src=seed||await art(row.id,()=>stillCurrent()&&(priority||!box.closest?.('[hidden]')),priority);
+      if(!stillCurrent())return;
+      const image=el('img');image.alt='Original Orphan #'+row.id;image.src=src;image.decoding='async';
+      if(!priority&&!seed)image.addEventListener('load',()=>D.rememberThumbnail(row,image),{once:true});
+      box.replaceChildren(image);
       if(priority&&current?.id===row.id)$('#detail-status').textContent='Original artwork verified by CID.';
-    }).catch(()=>{
+    })().catch(()=>{
       if(!box.isConnected||box.dataset.current!==stamp)return;
       const retry=el('span','','Artwork unavailable');box.replaceChildren(retry);
       if(priority&&current?.id===row.id)$('#detail-status').textContent='Artwork unavailable. Retry with Original / Save PNG. Metadata is still available.';
@@ -86,7 +93,7 @@
       if(row&&entry.target.isConnected)showArt(entry.target,row);
     }
   },{rootMargin:'65px'});
-  function rankText(row){return row.unique?'★ UNIQUE 1/1':'Trait rank #'+row.rank+' / 1,107';}
+  function rankText(row){return row.unique?'★ UNIQUE 1/1':'Our trait rank #'+row.rank+' / 1,107';}
   function card(row){
     const item=el('article','evo-card'+(row.unique?' unique':''));
     const open=el('button','evo-card-main');open.type='button';open.onclick=()=>openDetail(row);
@@ -153,10 +160,31 @@
     $('#pass-prev').disabled=passPage===0;$('#pass-next').disabled=passPage>=pages-1;
     pressed($('#show-favorites'),passMode==='favorites');pressed($('#show-visited'),passMode==='visited');
   }
+  function drawPassport(){
+    window.OrphanPassport.draw($('#passport-card'),{discovered:visited.size,favorites:favorites.size,daily:passport.daily===utc()});
+    $('#passport-download').disabled=false;
+    $('#passport-share').disabled=!A.canSharePicture();
+  }
+  async function setupPassport(){
+    if(!window.OrphanPassport)return;
+    try{await Promise.all([document.fonts.load('96px Jersey'),document.fonts.load('700 36px Space')]);}catch{}
+    passportCanvasReady=true;drawPassport();
+  }
+  async function savePassport(share){
+    try{$('#passport-share-status').textContent=await A.savePicture($('#passport-card'),'rugged-orphan-passport.png',share);}
+    catch{$('#passport-share-status').textContent='Could not save this image. Try Download PNG.';}
+  }
+  $('#passport-share').onclick=()=>savePassport(true);$('#passport-download').onclick=()=>savePassport(false);
+  function refreshDaily(){
+    if(!data)return;
+    const token=D.dailyId();$('#daily-number').textContent='#'+token;$('#daily-date').textContent=utc()+' UTC · same Orphan for everyone';
+    if(token!==dailyDisplayed){dailyDisplayed=token;showArt($('#daily-art'),data.rows[token-1]);}
+    passportHeader();
+  }
   function switchView(to){
     view=to;
     for(const name of ['browse','stats','passport']){ $('#'+name).hidden=name!==to;pressed($('[data-view="'+name+'"]'),name===to); }
-    if(to==='browse')rerender();else if(to==='stats')renderStats();else renderPass();
+    if(to==='browse')rerender();else if(to==='stats')renderStats();else {renderPass();if(!passportCanvasReady)setupPassport();}
   }
   function openDetail(row){
     current=row;
@@ -164,7 +192,7 @@
     if(row.id===D.dailyId())passport.daily=utc();
     save();
     $('#detail-title').textContent='Orphan #'+row.id;
-    $('#detail-rank').textContent=rankText(row);
+    $('#detail-rank').textContent=rankText(row)+(row.unique?' · original metadata':' · score '+row.score.toFixed(2)+' · not OpenSea rank');
     $('#detail-traits').replaceChildren(...[...row.traits].map(([k,v])=>el('span','evo-trait',data.categories[k].name+' · '+data.label(v)+' ('+data.categories[k].counts.get(v)+'/1111)')));
     $('#detail-status').textContent='Loading original artwork…';
     $('#detail-studio').href='shop.html?id='+row.id;
@@ -201,11 +229,13 @@
     $('#retry-index').hidden=true;$('#catalogue-status').textContent='Loading verified reveal index…';
     try{
       data=await D.load();$('#catalogue-status').textContent='Verified reveal index · 1,111 records · 4 unique 1/1s';
-      $('#daily-number').textContent='#'+D.dailyId();$('#daily').disabled=$('#random').disabled=false;
+      $('#daily').disabled=$('#random').disabled=false;refreshDaily();
       passportHeader();switchView('browse');
       const q=new URLSearchParams(location.search).get('id');
       if(/^[1-9]\d{0,3}$/.test(q||'')&&Number(q)<=D.CAP)openDetail(data.rows[Number(q)-1]);
     }catch{ $('#catalogue-status').textContent='Catalogue unavailable. No unverified rarity data will be shown.';$('#retry-index').hidden=false; }
   }
   $('#retry-index').onclick=start;start();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDaily();});
+  setInterval(refreshDaily,60000);
 })();

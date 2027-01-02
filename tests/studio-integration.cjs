@@ -45,5 +45,10 @@ vm.runInNewContext(fs.readFileSync('collection.js','utf8'),lookupEnv);
    fs.writeFileSync(path.join(sample,'preview-'+fmt+'.png'),b);
    console.log('Verified native-canvas PNG and mocked iPhone share',fmt,w,h,b.length);
  }
- console.log('PASS: real original bytes, corruption rejection, all four studio export paths.');
+ const badge=require('../passport-card.js');const pass=createCanvas(1,1);
+ badge.draw(pass,{discovered:25,favorites:3,daily:true});assert.equal(badge.tier(25),'RUG SURVIVOR');
+ const p=pass.toBuffer('image/png');assert.equal(p.readUInt32BE(16),1080);assert.equal(p.readUInt32BE(20),1080);
+ fs.writeFileSync(path.join(sample,'preview-passport.png'),p);
+ console.log('Verified local Passport 1080 x 1080 achievement PNG');
+ console.log('PASS: real original bytes, corruption rejection, all four studio export paths and passport.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

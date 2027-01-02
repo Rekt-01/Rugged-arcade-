@@ -35,7 +35,7 @@
     <a href="intro.html">Play intro</a><a href="https://opensea.io/collection/rugged-orphans" target="_blank" rel="noopener noreferrer">OpenSea ↗</a><a href="discord.html">Community</a></div>`;
   // Total homepage visits: first-party UI, anonymous number-only external badge.
   // Both home URLs share one count; inner-page navigation does not increment it.
-  if(current==='home'){
+  if(current==='home'&&['ruggedorphans.xyz','www.ruggedorphans.xyz'].includes(location.hostname)){
     const count=document.createElement('img');
     count.className='visit-count';
     count.alt='Total homepage visits';
