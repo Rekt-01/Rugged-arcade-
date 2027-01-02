@@ -27,8 +27,8 @@
   nick.addEventListener('change',()=>a.put('name',nick.value));
   function draw(){
     if(!ready||!selected)return;
-    const banner=layout.value==='banner';
-    const W=card.width=banner?1500:1600,H=card.height=banner?500:900;
+    const banner=layout.value==='banner',pfp=layout.value==='pfp',wallpaper=layout.value==='wallpaper';
+    const W=card.width=(pfp||wallpaper)?1080:banner?1500:1600,H=card.height=pfp?1080:wallpaper?1920:banner?500:900;
     const [base,lighter,accent,alt]=palettes[theme.value];
     $('#format').textContent=W+' × '+H;
     const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
@@ -46,6 +46,27 @@
       const x=42+(i*383)%Math.floor(W-90),y=44+((i*i+5)*67)%Math.floor(H-100);
       if(x<W*.60)continue;
       rect(x-9,y,22,4,'#ffffff88');rect(x,y-9,4,22,'#ffffff88');
+    }
+    if(pfp||wallpaper){
+      // Original square artwork, unfiltered. Keep the top of a wallpaper
+      // uncluttered for the phone's clock and notification UI.
+      const size=pfp?820:900,x=(W-size)/2,y=pfp?110:590;
+      rect(x-12,y-12,size+24,size+24,'#0e0919');
+      rect(x-6,y-6,size+12,size+12,accent);
+      rect(x,y,size,size,base);
+      const side=Math.min(selected.naturalWidth,selected.naturalHeight);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(selected,(selected.naturalWidth-side)/2,(selected.naturalHeight-side)/2,side,side,x,y,size,size);
+      const title=serial?'ORPHAN #'+serial:'RUGGED ORPHANS';
+      word(title,70,pfp?77:530,pfp?75:94,accent,W-140);
+      if(wallpaper){
+        word(nick.value.trim().toUpperCase()||'RUGGED BUT STILL HERE',70,1630,104,'#fff9e8',W-140);
+        rect(70,1675,W-140,5,accent);
+        word(stats[stat.value][1],70,1745,35,alt,W-140,false);
+      }else{
+        word(nick.value.trim().toUpperCase()||'RUGGED ORPHANS',70,1005,56,'#fff9e8',W-140);
+      }
+      return;
     }
     const size=banner?399:630;
     const x=banner?1024:878,y=banner?50:136;
@@ -78,6 +99,14 @@
       rect(xx===20?xx:W-27,yy,7,47,accent);
     }
   }
+  function setFormat(value){
+    if(!['card','banner','pfp','wallpaper'].includes(value))return;
+    layout.value=value;
+    document.querySelectorAll('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.format===value)));
+    draw();
+  }
+  document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>setFormat(b.dataset.format));
+  setFormat(new URLSearchParams(location.search).get('format')||'card');
   [nick,theme,layout,stat].forEach(el=>el.addEventListener('input',draw));
   function use(image,id='',msg='') {
     selected=image;serial=id;

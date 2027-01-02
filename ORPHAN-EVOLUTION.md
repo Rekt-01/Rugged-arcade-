@@ -1,0 +1,19 @@
+# Operation Orphan Evolution — review branch
+
+Do not merge or deploy before owner approval. Based on main f9fd1564dd81cb8266b525726f99f822ced78daf (the repaired exact NFT loader). No live site, NFT contract, source artwork, original metadata, arcade game logic or HP change.
+
+## Features
+- Explorer: all 1,111 token IDs from the existing 112,398-byte verified reveal index, exact number lookup, 12 per page, per-category trait filters, local rarity sorting, four 1/1s, detail view, direct original-save and studio links. The existing `collection.js` loader is not modified. Visible thumbnails reuse its SHA-256 CID verification and are limited to three concurrent requests. Metadata remains usable even on IPFS failure.
+- Statistics: frequency and percentage across all 1,111; absent traits are reported separately. Ordinary rarity ranks 1–1,107 use summed inverse frequencies across the ordinary set, including absence, with competition ties. The four 1/1s are separate and have their original names. No claims of marketplace rank/valuation.
+- Studio: preserve player card (1600×900), X banner (1500×500), add 1080×1080 profile image and 1080×1920 phone wallpaper. Keep original pixel artwork, use nearest-neighbour scaling for new layouts, preserve existing PNG/share implementation and input validation. No uploaded photo leaves the tab.
+- Passport: local-only favourites, discoveries, reset; a free daily Orphan cycles through every ID in 1,111 days; random discovery does not create rewards, wagers or purchases.
+- Mobile: two-column gallery at phone widths, responsive controls, large format buttons, no new dependencies, no new trackers, no backend or wallet access.
+
+## Tests (2 Jan 2027)
+1. `node --test tests/orphan-evolution.test.cjs` — 7/7 checks, including all 1,111 IDs, 4 unique IDs, every trait frequency, exact/combined filters, daily cycle and tamper rejection.
+2. `node tests/explorer-interaction.cjs` — simulated DOM/event flow: pagination, unique, detail, favourites, passport/reset, filtering through stats, ID, random and daily.
+3. `SAMPLE_DIR=/tmp/orphan-sample node tests/studio-integration.cjs` — use real original PNG bytes for IDs 6, 373, 426, 864, 1035 from the pinned IPFS index. All five returned HTTP 200 and verified SHA-256 content IDs; existing lookup returned exact original trait metadata, corrupt bytes rejected; all four native canvas PNG export dimensions validated with a mocked iPhone sharing interface. Uses an existing `@napi-rs/canvas` runtime; no production dependency.
+4. Syntax and unchanged-loader/index/game asset checks. No browser runtime installed on the isolated test computer; browser localhost access failed. Visual mobile browser tests and physical iPhone native Photos-share tests remain required before production. Native canvas preview images are not browser screenshots.
+
+## Deployment and rollback
+Review the branch diff and complete browser tests at 320/390/768/desktop widths, inspect actual art load, use all four exports and native iPhone share. Merge only following explicit owner approval. GitHub Pages retains main; this branch must not be enabled as public Pages. Roll back by reverting the single feature commit; no schema or external state migrations.

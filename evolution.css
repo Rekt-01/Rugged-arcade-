@@ -1,0 +1,66 @@
+/* Isolated extension: no existing arcade/game styles overwritten. */
+.evolution{padding-bottom:18px}
+.evo-hero{margin:28px 0 23px;display:grid;grid-template-columns:1.75fr 1fr;gap:22px;padding:clamp(20px,4vw,48px);background:radial-gradient(ellipse at 82% 30%,#503465,transparent 65%),#1d142c;border:1px solid #554368;border-radius:20px;box-shadow:0 6px #080510}
+.evo-hero h1{font-size:clamp(52px,8vw,108px);line-height:.86;margin:16px 0;color:var(--paper);overflow-wrap:anywhere}
+.evo-hero h1 em{display:block;color:var(--gold);font-style:normal;text-shadow:0 .04em #a86e26}
+.evo-hero p:not(.eyebrow){color:var(--dim);margin-top:14px}
+.evo-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}
+.evo-ticket{align-self:center;background:#100b1b;border:1px dashed #b49b69;border-radius:12px;padding:20px;min-width:0}
+.evo-ticket strong{display:block;font:clamp(64px,9vw,100px)/1 Jersey,monospace;color:var(--gold)}
+.evo-ticket .linebtn{width:100%;margin-top:15px;white-space:normal;text-align:center;padding:8px 12px}
+.evo-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:20px 0}
+.evo-tab,.evo-pill{border:1px solid #51445f;background:#1a1428;border-radius:9px;padding:10px 14px;min-height:44px;font-weight:700;color:var(--dim);overflow-wrap:anywhere}
+.evo-tab[aria-pressed=true],.evo-pill[aria-pressed=true]{color:#150b1d;background:var(--mint);border-color:#b3ffea}
+.evo-tab span{font:700 12px var(--mono)}
+.evo-search{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:end;margin:16px 0}
+.evo-search .evo-actions{margin-top:0}
+.evo-pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.evo-filter{background:#1b1529;border:1px solid #4b3b58;border-radius:12px;padding:15px;margin-top:15px}
+.evo-filter summary{font-weight:700;cursor:pointer;min-height:30px}
+#filter-count{color:var(--mint);font-size:13px}
+.evo-filter .under{min-height:44px}
+.evo-pill{font-size:14px;text-align:left}.evo-pill small{display:inline;color:inherit;font-size:12px;margin-left:4px}
+.evo-results{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px;gap:8px}
+.evo-results small{margin:0;text-align:right}
+.evo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.evo-card{background:#1b1529;border:1px solid #4b3b58;border-radius:12px;overflow:hidden;min-width:0}
+.evo-card.unique{border-color:var(--gold)}
+.evo-card-main{display:block;text-align:left;width:100%}
+.evo-art{aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;background:repeating-linear-gradient(45deg,#251b34,#251b34 9px,#21172e 9px,#21172e 18px);color:var(--dim);font-size:13px;text-align:center;min-width:0}
+.evo-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.evo-art span{padding:10px}
+.evo-card-info{padding:9px 10px}
+.evo-card-info strong{font:32px/1 Jersey,monospace;display:block;color:var(--paper)}
+.evo-card-info small{overflow-wrap:anywhere;margin-top:3px}
+.evo-card-bottom{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:0 9px 9px}
+.evo-card-bottom a,.evo-card-bottom button{font-size:13px;font-weight:700;min-height:44px;display:grid;place-items:center;border:1px solid #4d3e60;border-radius:8px;padding:0 9px;color:var(--gold)}
+.evo-card-bottom button[aria-pressed=true]{background:#4a3b22}
+.evo-pagination{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:20px}
+.evo-pagination .linebtn{padding-inline:13px;min-height:44px}
+.evo-note{color:var(--dim);margin:14px 0;max-width:85ch}
+.evo-stat-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.evo-stat-tiles div,.evo-pass{background:#1c152b;border:1px solid #51445f;border-radius:12px;padding:16px}
+.evo-stat-tiles strong{display:block;font:clamp(40px,7vw,72px)/1 Jersey,monospace;color:var(--gold)}
+.evo-stat-tiles span{font-size:13px;color:var(--dim)}
+.evo-stat-list{display:grid;gap:10px;margin-top:14px}
+.evo-stat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 13px;border:1px solid #443751;border-radius:8px;text-align:left;background:#1b1529;min-height:44px}
+.evo-stat-track{grid-column:1/-1;height:6px;border-radius:6px;background:#30243f;overflow:hidden}
+.evo-stat-bar{height:100%;background:var(--mint);min-width:2px}
+.evo-pass{margin-bottom:20px}.evo-pass h2{color:var(--gold);margin:10px 0}.evo-pass p{max-width:64ch}.evo-pass progress{width:100%;height:12px;accent-color:var(--mint);margin-top:14px}
+.evo-detail{width:min(760px,94vw);max-height:92dvh;overflow:auto;background:#1a1428;color:var(--paper);border:1px solid #7c6592;border-radius:16px;padding:20px}
+.evo-detail::backdrop{background:#07050bd9}.evo-detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.evo-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.evo-detail .evo-art{border-radius:8px;border:1px solid #554368}
+.evo-detail .evo-actions>*{white-space:normal;min-height:44px}
+.evo-trait{padding:5px 8px;border:1px solid #51445f;border-radius:7px;font-size:12px;color:var(--dim)}
+.evo-empty{grid-column:1/-1;padding:24px;text-align:center;color:var(--dim);background:#1c152b;border-radius:10px}
+.evo-home{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.evo-home a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:80px;padding:16px;border:1px solid #59436d;border-radius:12px;background:linear-gradient(120deg,#302043,#1b1529);box-shadow:0 3px #090612}
+.evo-home strong{display:block;color:var(--gold);font:32px/1 Jersey,monospace}
+.evo-home small{margin-top:5px}.evo-home b{color:var(--mint);font-size:25px}
+.evo-formats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.evo-formats button{padding:10px 7px;text-align:center}
+.studio .preview{align-self:start}.studio .preview canvas{width:100%;height:auto;max-height:min(65vh,680px);object-fit:contain}
+@media(max-width:850px){.evo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.studio .preview{position:static}.studio .preview canvas{max-height:45vh}}
+@media(max-width:600px){.evo-hero,.evo-search,.evo-detail-layout{grid-template-columns:1fr}.evo-hero{gap:16px;margin-top:15px;padding:18px}.evo-hero h1{font-size:clamp(58px,14vw,92px)}.evo-ticket{padding:14px}.evo-ticket strong{font-size:62px}.evo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.evo-tab{padding:7px 4px;font-size:13px}.evo-stat-tiles{gap:6px}.evo-stat-tiles div{padding:9px}.evo-home{gap:10px}.evo-home a{min-height:96px;padding:11px}.evo-home strong{font-size:27px}.evo-home small{font-size:12px}.evo-detail{padding:15px}.evo-detail .evo-art{max-width:280px;width:100%;margin:auto}.evo-detail .evo-actions{gap:8px}.evo-actions .btn,.evo-actions .linebtn{white-space:normal;padding-inline:12px;text-align:center}.evo-pagination{gap:5px;font-size:13px}.evo-pagination .linebtn{padding-inline:9px}.evo-card-info strong{font-size:28px}}
+@media(max-width:340px){.evo-card-bottom{gap:4px;padding-inline:5px}.evo-card-bottom a,.evo-card-bottom button{padding-inline:5px}.evo-home strong{font-size:24px}}

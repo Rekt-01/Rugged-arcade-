@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e0b19">
-  <title>Player card studio · Rugged Orphans</title>
+  <title>Orphan Studio · Rugged Orphans</title>
   <meta name="description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
-  <meta property="og:title" content="Player card studio · Rugged Orphans">
+  <meta property="og:title" content="Orphan Studio · Rugged Orphans">
   <meta property="og:description" content="Play six free games, challenge a friend to the daily puzzle and design your Rugged Orphans player card on ApeChain.">
   <meta property="og:image" content="https://www.ruggedorphans.xyz/IMG_5633.png">
   <link rel="icon" href="pad.svg">
   <link rel="preload" href="jersey.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="hall.css">
+  <link rel="stylesheet" href="evolution.css?v=1">
   <script defer src="records.js"></script>
-  <script defer src="hall.js"></script>
-  <script defer src="collection.js?v=3"></script><script defer src="studio.js?v=6"></script>
+  <script defer src="hall.js?v=4"></script>
+  <script defer src="collection.js?v=3"></script><script defer src="studio.js?v=7"></script>
 </head>
 <body data-page="studio">
   <a class="skip" href="#content">Skip to content</a>
@@ -22,8 +23,8 @@
   <main class="wrap" id="content">
 <div class="heading">
       <span class="eyebrow">Rugged Orphans · Fan art</span>
-      <h1>Player card studio</h1>
-      <p>Turn your Orphan and your best run into a player card or an X banner. Your photo stays on this device.</p>
+      <h1>Orphan Studio</h1>
+      <p>Create a player card, X banner, profile picture or phone wallpaper. Your photo stays on this device.</p>
     </div>
     <div class="studio">
       <section class="preview">
@@ -39,7 +40,8 @@
         <label for="nick">Player name</label>
         <input id="nick" autocomplete="off" maxlength="16" placeholder="ANON" spellcheck="false">
         <label for="layout">Format</label>
-        <select id="layout"><option value="card">Arcade card</option><option value="banner">X banner</option></select>
+        <select id="layout" hidden><option value="card">Arcade card</option><option value="banner">X banner</option><option value="pfp">Profile picture</option><option value="wallpaper">Phone wallpaper</option></select>
+        <div class="evo-formats" role="group" aria-label="Artwork format"><button type="button" class="evo-pill" data-format="card" aria-pressed="true">Player card</button><button type="button" class="evo-pill" data-format="banner" aria-pressed="false">X banner</button><button type="button" class="evo-pill" data-format="pfp" aria-pressed="false">Profile picture</button><button type="button" class="evo-pill" data-format="wallpaper" aria-pressed="false">Wallpaper</button></div>
         <label for="theme">Style</label>
         <select id="theme"><option value="0">Midnight arcade</option><option value="1">ApeChain blue</option><option value="2">Cherry soda</option><option value="3">Power surge</option><option value="4">After hours</option></select>
         <div class="lockinfo"><a href="daily.html">Solve a daily</a> for Power surge. Earn <a href="leaderboard.html">3 badges</a> for After hours.</div>
@@ -52,7 +54,7 @@
           <label for="studioNumber">Orphan number</label>
           <div class="fields"><input id="studioNumber" inputmode="numeric" min="1" max="1111" step="1" type="number" placeholder="1 – 1111" required><button class="btn" id="studioLookup" disabled>Load NFT</button></div>
         </form>
-        <a class="under" href="nft.html">Browse the collection <i data-icon="arrow"></i></a>
+        <a class="under" href="explorer.html">Browse the collection <i data-icon="arrow"></i></a>
       </section>
     </div>
     <details class="concept"><summary>From the archives · Original pack concept</summary><img src="Pack.png" loading="lazy" alt="Rugged Orphans pack concept artwork"></details>

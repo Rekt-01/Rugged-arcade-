@@ -22,10 +22,10 @@
   }
   const header = $('header.site');
   const current = document.body.dataset.page;
-  const nav = [['home','main','Arcade'],['scores','leaderboard','Scores'],['studio','shop','Player card'],['nft','nft','Collection']];
+  const nav = [['home','main','Arcade'],['scores','leaderboard','Scores'],['studio','shop','Studio'],['explorer','explorer','Collection']];
   header.innerHTML = `<div class="wrap bar">
     <a class="brand" href="main.html"><img width="38" height="32" src="pad.svg" alt="">Rugged Orphans</a>
-    <nav id="nav" aria-label="Main">${nav.map(([key,file,label])=>`<a href="${file}.html" ${key===current?'aria-current="page"':''}>${label}</a>`).join('')}<a href="discord.html" class="on-phone">Community</a></nav>
+    <nav id="nav" aria-label="Main">${nav.map(([key,file,label])=>`<a href="${file}.html" ${(key===current||(key==='explorer'&&current==='nft'))?'aria-current="page"':''}>${label}</a>`).join('')}<a href="discord.html" class="on-phone">Community</a></nav>
     <div class="tools">
       <button id="audio" class="square" title="Arcade menu and daily puzzle sound" aria-label="Arcade menu and daily puzzle sound"></button>
       <a class="linebtn community" href="discord.html">Community ${icon('arrow')}</a>
